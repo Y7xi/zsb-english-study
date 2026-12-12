@@ -59,7 +59,7 @@ b.hl{color:var(--accent-ink);font-weight:700}
 u{text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1.5px}
 
 /* ---------- layout ---------- */
-#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:60}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
 .layout{display:flex;max-width:1440px;margin:0 auto;align-items:flex-start}
 aside{position:sticky;top:0;width:292px;flex:0 0 292px;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
@@ -338,7 +338,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
 #dict-pop .en-def b{color:var(--ink)}
 
 /* ---------- responsive ---------- */
-@media (max-width:1240px){
+@media (max-width:1240px),(max-width:1440px) and (pointer:coarse){
   aside{display:none}
   main{padding:0 22px 100px}
   .topbar{display:block;position:sticky;top:0;z-index:50;background:var(--bg);
@@ -361,20 +361,20 @@ body.exam-only .exam-card{border-color:var(--accent)}
 }
 
 /* ---------- mobile: drawer + bottom-sheet dictionary ---------- */
-@media (max-width:1240px){
+@media (max-width:1240px),(max-width:1440px) and (pointer:coarse){
   html,body{overflow-x:clip}
   /* sidebar becomes a slide-in drawer */
   .layout{display:block;max-width:100%}
   aside{display:none;position:fixed;top:0;left:0;bottom:0;z-index:90;
-    width:min(86vw,340px);flex:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;background:var(--bg);
+    width:340px;width:min(86vw,340px);flex:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;background:var(--bg);
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y;
     padding:22px 20px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) 22px;
     box-shadow:var(--shadow)}
-  body.drawer-open aside{display:block;animation:drawer-in .28s ease}
+  body.drawer-open aside{display:block;visibility:visible;animation:drawer-in .28s ease}
   @keyframes drawer-in{from{transform:translateX(-105%)}to{transform:none}}
   body.drawer-open{overflow:hidden}
-  #drawer-overlay{position:fixed;inset:0;z-index:85;background:rgba(10,12,16,.45)}
+  #drawer-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:85;background:rgba(10,12,16,.45)}
   body.drawer-open #drawer-overlay{display:block;animation:overlay-in .28s ease}
   @keyframes overlay-in{from{opacity:0}to{opacity:1}}
   .drawer-close{display:flex;align-items:center;justify-content:center;position:absolute;top:14px;right:14px;
@@ -392,7 +392,8 @@ body.exam-only .exam-card{border-color:var(--accent)}
   .topbar .row{gap:9px}
   #menu-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:46px;
     padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
-    font-size:15px;font-weight:600;color:var(--ink)}
+    font-size:15px;font-weight:600;color:var(--ink);position:relative;z-index:2;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #menu-btn:active{background:var(--accent-soft);color:var(--accent-ink)}
   .topbar .dict-search input{font-size:16px;min-height:46px}
   /* anchors clear the sticky topbar */
@@ -441,7 +442,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
 }
 /* tablet (incl. landscape): wider reading column, roomier drawer,
    dictionary as a centred card instead of a full-width sheet */
-@media (min-width:641px) and (max-width:1240px){
+@media (min-width:641px) and (max-width:1240px),(min-width:1241px) and (max-width:1440px) and (pointer:coarse){
   main{padding:0 34px 110px}
   .topbar{margin:0 -34px;padding:12px 34px}
   .article{max-width:880px}
@@ -453,7 +454,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
   #dict-pop.show{transform:translate(-50%,0)}
 }
 /* large tablets in landscape keep the desktop sidebar: give it touch targets */
-@media (min-width:1241px) and (pointer:coarse){
+@media (min-width:1441px) and (pointer:coarse){
   nav .chap-title{padding:10px}
   nav li a{padding:9px 10px;font-size:15px}
   .side-tools button{min-height:44px}
@@ -696,6 +697,46 @@ body.exam-only .exam-card{border-color:var(--accent)}
     <a href="#ch1">01 名词与冠词</a><a href="#ch2">02 代词与数词</a><a href="#ch3">03 形容词与副词</a><a href="#ch4">04 介词</a><a href="#ch5">05 动词与情态动词</a><a href="#ch6">06 句子成分</a><a href="#ch7">07 时态与语态</a><a href="#ch8">08 主谓一致</a><a href="#ch9">09 定语从句</a><a href="#ch10">10 名词性从句</a><a href="#ch11">11 虚拟语气</a><a href="#ch12">12 倒装与强调句</a><a href="#ch13">13 反义疑问句与状语从句</a><a href="#ch14">14 非谓语动词</a>
   </nav>
 </div>
+<script>
+/* Drawer first: bind the menu button as soon as it exists, before the
+   article and the big dictionary script at the end of the file parse.
+   On a slow tablet that parse can take seconds, and a tap landing in
+   that window used to hit a dead button. Opening/closing only adds or
+   removes a class, so the main script binding the same controls later
+   is harmless. Touch is handled on touchend (with a movement guard so
+   a scroll starting on the button does not open the drawer) in case a
+   tablet browser swallows the synthetic click. */
+(function(){
+  var btn=document.getElementById("menu-btn");
+  var closeBtn=document.getElementById("drawer-close");
+  function open(){document.body.classList.add("drawer-open");if(btn)btn.setAttribute("aria-expanded","true");}
+  function close(){document.body.classList.remove("drawer-open");if(btn)btn.setAttribute("aria-expanded","false");}
+  function tap(el,fn){
+    if(!el)return;
+    var sx=0,sy=0;
+    el.addEventListener("touchstart",function(e){
+      var t=e.changedTouches&&e.changedTouches[0];
+      if(t){sx=t.clientX;sy=t.clientY;}
+    },{passive:true});
+    el.addEventListener("touchend",function(e){
+      var t=e.changedTouches&&e.changedTouches[0];
+      if(t&&(Math.abs(t.clientX-sx)>12||Math.abs(t.clientY-sy)>12))return;
+      e.preventDefault();fn();
+    },{passive:false});
+    el.addEventListener("click",fn);
+  }
+  tap(btn,open);
+  tap(closeBtn,close);
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t)return;
+    if(t.id==="drawer-overlay")close();
+    else if(t.closest&&t.closest("#side-nav a"))close();
+  });
+  document.addEventListener("touchend",function(e){
+    if(e.target&&e.target.id==="drawer-overlay"){e.preventDefault();close();}
+  },{passive:false});
+})();
+</script>
 
 <div class="article">
 
@@ -9795,7 +9836,7 @@ if(drawerClose)drawerClose.addEventListener("click",closeDrawer);
 if(drawerOverlay)drawerOverlay.addEventListener("click",closeDrawer);
 $$("#side-nav a").forEach(function(a){a.addEventListener("click",closeDrawer)});
 window.addEventListener("resize",function(){
-  if(window.innerWidth>1240)closeDrawer();
+  if(window.innerWidth>1440||(window.innerWidth>1240&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches))closeDrawer();
   docHeight=0;requestScrollUpdate();
 });
 
