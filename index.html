@@ -47,7 +47,7 @@
   --shadow:0 12px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
   font-size:var(--fs);line-height:1.75;-webkit-font-smoothing:antialiased;
@@ -59,9 +59,10 @@ b.hl{color:var(--accent-ink);font-weight:700}
 u{text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1.5px}
 
 /* ---------- layout ---------- */
-#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:60}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:60}
 .layout{display:flex;max-width:1440px;margin:0 auto;align-items:flex-start}
-aside{position:sticky;top:0;width:292px;flex:0 0 292px;height:100dvh;overflow-y:auto;
+aside{position:sticky;top:0;width:292px;flex:0 0 292px;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   padding:28px 18px 40px 28px;scrollbar-width:thin}
 main{flex:1;min-width:0;padding:0 40px 120px}
 .article{max-width:820px;margin:0 auto}
@@ -92,9 +93,16 @@ nav li a.active{color:var(--accent-ink);background:var(--accent-soft);font-weigh
 .side-tools button{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel);
   font-size:13.5px;color:var(--ink2);min-height:38px}
 .side-tools button:hover{color:var(--ink);border-color:var(--ink3)}
+.side-tools .font-val{flex:0 0 36px;display:flex;align-items:center;justify-content:center;font-size:13.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 
 /* ---------- topbar (mobile) ---------- */
 .topbar{display:none}
+#voice-toast{position:fixed;left:50%;transform:translate(-50%,16px);z-index:120;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(440px,calc(100vw - 32px));background:var(--ink);color:var(--bg);
+  border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.6;text-align:center;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#voice-toast.show{opacity:1;transform:translate(-50%,0)}
 #drawer-overlay{display:none}
 .drawer-close{display:none}
 ::highlight(dict-word){background:var(--sel)}
@@ -120,7 +128,7 @@ section.chapter{margin-top:64px}
 .chap-head p{color:var(--ink2);margin:0;max-width:640px}
 .chap-head .meta{font-size:13px;color:var(--ink3);margin-top:10px}
 
-section.topic{margin-top:44px;scroll-margin-top:28px}
+section.topic{margin-top:44px;scroll-margin-top:28px;content-visibility:auto;contain-intrinsic-size:auto 1800px}
 section.topic>h3{font-family:"Noto Serif SC",serif;font-size:23px;font-weight:900;margin:0 0 6px;line-height:1.4}
 section.topic>h3 .no{color:var(--accent);font-family:"Source Serif 4",Georgia,serif;margin-right:10px;font-weight:600}
 section.topic>.lead{color:var(--ink2);margin:0 0 14px}
@@ -149,7 +157,7 @@ ul.tight li,ol.tight li{margin:5px 0}
 .opt-row{display:flex;align-items:center;gap:6px}
 .opt-row>button[data-k]{flex:1;min-width:0}
 .opt-row .speak{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--line);background:var(--panel)}
-@media (max-width:1020px){
+@media (max-width:1240px){
   .tbl-5{font-size:12.5px}
   .tbl-5 th,.tbl-5 td{padding:7px 6px;min-width:52px}
   .tbl-modal{font-size:13px}
@@ -288,9 +296,9 @@ body.exam-only .chap-head p,
 body.exam-only .chap-head .meta,
 body.exam-only section.topic>*:not(h3),
 body.exam-only footer{display:none!important}
-body.exam-only section.topic{margin-top:26px}
+body.exam-only section.topic{margin-top:26px;content-visibility:visible;contain-intrinsic-size:none}
 body.exam-only .exam-card{border-color:var(--accent)}
-@media (max-width:1020px){
+@media (max-width:1240px){
   .exam-legend,.exam-list{padding:16px 18px}
   details.exam-card,.exam-card{padding:4px 16px 12px}
   .exam-card summary{font-size:15.5px}
@@ -330,7 +338,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
 #dict-pop .en-def b{color:var(--ink)}
 
 /* ---------- responsive ---------- */
-@media (max-width:1020px){
+@media (max-width:1240px){
   aside{display:none}
   main{padding:0 22px 100px}
   .topbar{display:block;position:sticky;top:0;z-index:50;background:var(--bg);
@@ -353,11 +361,14 @@ body.exam-only .exam-card{border-color:var(--accent)}
 }
 
 /* ---------- mobile: drawer + bottom-sheet dictionary ---------- */
-@media (max-width:1020px){
+@media (max-width:1240px){
   html,body{overflow-x:clip}
   /* sidebar becomes a slide-in drawer */
+  .layout{display:block;max-width:100%}
   aside{display:none;position:fixed;top:0;left:0;bottom:0;z-index:90;
-    width:min(86vw,340px);flex:none;height:100dvh;background:var(--bg);
+    width:min(86vw,340px);flex:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;background:var(--bg);
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y;
     padding:22px 20px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) 22px;
     box-shadow:var(--shadow)}
   body.drawer-open aside{display:block;animation:drawer-in .28s ease}
@@ -428,12 +439,33 @@ body.exam-only .exam-card{border-color:var(--accent)}
   .topbar .t{display:none}
   .hero h2{font-size:28px}
 }
+/* tablet (incl. landscape): wider reading column, roomier drawer,
+   dictionary as a centred card instead of a full-width sheet */
+@media (min-width:641px) and (max-width:1240px){
+  main{padding:0 34px 110px}
+  .topbar{margin:0 -34px;padding:12px 34px}
+  .article{max-width:880px}
+  aside{width:min(62vw,384px)}
+  section.topic{contain-intrinsic-size:auto 2200px}
+  #dict-pop{left:50%!important;right:auto;width:min(540px,calc(100vw - 56px));
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,24px)}
+  #dict-pop.show{transform:translate(-50%,0)}
+}
+/* large tablets in landscape keep the desktop sidebar: give it touch targets */
+@media (min-width:1241px) and (pointer:coarse){
+  nav .chap-title{padding:10px}
+  nav li a{padding:9px 10px;font-size:15px}
+  .side-tools button{min-height:44px}
+  aside{width:312px;flex-basis:312px}
+}
 @media (prefers-reduced-motion:reduce){
   aside,#dict-pop,#drawer-overlay{transition:none;animation:none}
   html{scroll-behavior:auto}
 }
 @media print{
-  aside,.topbar,#dict-pop,#progress,.speak,.side-tools{display:none!important}
+  section.topic{content-visibility:visible;contain-intrinsic-size:none}
+  aside,.topbar,#dict-pop,#progress,.speak,.side-tools,#voice-toast{display:none!important}
   body{background:#fff} main{padding:0}
   .quiz .explain{display:block}
   .blank,.reveal-line .ans{color:var(--accent-ink)}
@@ -644,6 +676,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
   </nav>
   <div class="side-tools">
     <button id="font-dec" type="button">字号 −</button>
+    <span class="font-val" id="font-val" aria-live="polite">17</span>
     <button id="font-inc" type="button">字号 +</button>
     <button id="theme-btn" type="button">深色模式</button>
   </div>
@@ -8852,37 +8885,67 @@ function fetchTimeout(url,opts,ms){
   var t=setTimeout(function(){c.abort()},ms);
   return fetch(url,opts).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e});
 }
+function normLang(v){return (v&&v.lang?v.lang:"").replace(/_/g,"-").toLowerCase()}
 function enUSVoices(){
-  return voiceList.filter(function(v){return v.lang&&v.lang.replace("_","-").toLowerCase()==="en-us"});
+  return voiceList.filter(function(v){return normLang(v)==="en-us"});
 }
 var cachedSystemVoice=null;
 function pickVoice(){
   if(cachedSystemVoice)return cachedSystemVoice;
-  var list=enUSVoices();if(!list.length)return null;
-  var i;
-  var chosen=null;
-  var prefs=[/google us english/i,/female/i,/samantha/i,/aria/i,/jenny/i,/zira/i,/\bUS\b|American/i];
-  for(var j=0;j<prefs.length&&!chosen;j++)
-    for(i=0;i<list.length;i++)if(prefs[j].test(list[i].name)){chosen=list[i];break}
-  cachedSystemVoice=chosen||list[0];
+  if(!voiceList.length)return null;
+  /* Local voices first: Edge/Chrome "online/natural" voices are fetched
+     over the network on every utterance and can take ~2s to start.
+     A local en-US voice speaks immediately. */
+  var prefs=[/aria/i,/jenny/i,/samantha/i,/zira/i,/female/i,/\bUS\b|American/i];
+  function best(list){
+    if(!list.length)return null;
+    var local=list.filter(function(v){return v.localService});
+    var pool=local.length?local:list;
+    for(var j=0;j<prefs.length;j++)
+      for(var i=0;i<pool.length;i++)
+        if(prefs[j].test(pool[i].name))return pool[i];
+    return pool[0];
+  }
+  cachedSystemVoice=
+    best(enUSVoices())||
+    best(voiceList.filter(function(v){var l=normLang(v);return l==="en"||l.indexOf("en-")===0}))||
+    voiceList.filter(function(v){return v.default})[0]||
+    voiceList[0]||null;
   return cachedSystemVoice;
 }
 function updateVoiceHint(){
   var hint=$("#voice-hint");if(!hint)return;
-  if(voiceHintReady&&!enUSVoices().length){
+  if(voiceHintReady&&!voiceList.length){
     hint.hidden=false;
-    hint.textContent="本机还没有 en-US 系统声音，朗读可能不标准。请在手机系统设置的「文字转语音」里安装英语（美国）声音。";
+    hint.textContent="本机还没有可用的系统朗读声音。请在系统设置的「文字转语音」里安装英语（美国）声音后重试。";
+  }else if(voiceHintReady&&!enUSVoices().length){
+    hint.hidden=false;
+    hint.textContent="本机还没有 en-US 系统声音，已改用其他可用声音朗读。想听标准美音，可在系统设置的「文字转语音」里安装英语（美国）声音。";
   }else hint.hidden=true;
 }
+var lastVoiceRefresh=0;
 function refreshVoices(){
+  lastVoiceRefresh=Date.now();
   try{voiceList=window.speechSynthesis?speechSynthesis.getVoices()||[]:[]}catch(e){voiceList=[]}
   cachedSystemVoice=null;
   if(voiceList.length)pickVoice(); /* cache the voice object ahead of any tap */
   updateVoiceHint();
   return voiceList;
 }
+var voiceToastTimer=null;
+function showVoiceToast(msg){
+  var t=document.getElementById("voice-toast");
+  if(!t){
+    t=document.createElement("div");t.id="voice-toast";
+    t.setAttribute("role","status");document.body.appendChild(t);
+  }
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(voiceToastTimer);
+  voiceToastTimer=setTimeout(function(){t.classList.remove("show")},4500);
+}
 var speakSeq=0;
 var currentSpeakBtn=null;
+var speechActive=false;
 function clearPlaying(){
   if(currentSpeakBtn){
     currentSpeakBtn.classList.remove("playing");
@@ -8901,35 +8964,101 @@ function setPlaying(btn){
   btn.setAttribute("aria-label","停止朗读");
   btn.title="停止朗读";
 }
-/* ----- system voice only: en-US, rate 0.95 ----- */
-function systemSpeak(text,seq,btn){
-  if(!window.speechSynthesis){voiceHintReady=true;updateVoiceHint();clearPlaying();return}
+/* ----- system voice only: en-US preferred, rate 0.95, speak immediately.
+   Never wait for the voice list or an online voice (Edge loads its list
+   slowly): speak now with whatever is already loaded, and let
+   voiceschanged refresh the cached preference for the next tap. ----- */
+function systemSpeak(text,seq,btn,attempt,prevVoice){
+  if(!window.speechSynthesis){
+    voiceHintReady=true;updateVoiceHint();clearPlaying();
+    showVoiceToast("这个浏览器不支持系统朗读，换个浏览器试试。");
+    return;
+  }
+  /* refresh only when we have no voices yet or the list is stale:
+     getVoices() on every tap adds lag on Windows Chrome/Edge, and
+     voiceschanged already keeps the cache current. */
+  if(!voiceList.length||Date.now()-lastVoiceRefresh>30000)refreshVoices();
+  var started=false,usedVoice=null;
+  function retryOrHint(){
+    if(seq!==speakSeq||started)return;
+    if(attempt<1){
+      refreshVoices();
+      setTimeout(function(){if(seq===speakSeq)systemSpeak(text,seq,btn,attempt+1,usedVoice)},80);
+    }else{
+      clearPlaying();
+      voiceHintReady=true;updateVoiceHint();
+      showVoiceToast("朗读没有发声：请确认系统「文字转语音」已安装英语声音、媒体音量已打开，再点一次。");
+    }
+  }
   try{
     var u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US";u.rate=0.95;
-    var v=pickVoice();if(v)u.voice=v;
-    u.onend=function(){if(seq===speakSeq)clearPlaying()};
-    u.onerror=function(){if(seq===speakSeq)clearPlaying()};
+    u.rate=0.95;
+    /* first try: best loaded voice (en-US first, any voice as fallback);
+       retry: a different voice (or none), in case that voice was the problem */
+    var v=null;
+    if(!attempt)v=pickVoice();
+    else{
+      var cands=[pickVoice(),
+        voiceList.filter(function(x){return x.default})[0],
+        voiceList.filter(function(x){return normLang(x).indexOf("en")===0})[0],
+        voiceList[0]];
+      for(var ci=0;ci<cands.length;ci++)
+        if(cands[ci]&&cands[ci]!==prevVoice){v=cands[ci];break}
+    }
+    usedVoice=v;
+    if(v){u.voice=v;u.lang=(v.lang||"en-US").replace(/_/g,"-")}
+    else u.lang="en-US";
+    u.onstart=function(){started=true;speechActive=true};
+    u.onend=function(){started=true;speechActive=false;if(seq===speakSeq)clearPlaying()};
+    u.onerror=function(e){
+      if(seq!==speakSeq)return;
+      speechActive=false;
+      var err=e&&e.error;
+      if(err==="interrupted"||err==="canceled")return; /* our own cancel() */
+      retryOrHint();
+    };
     setPlaying(btn||null);
     try{speechSynthesis.resume()}catch(e){}
     speechSynthesis.speak(u);
     markRead("system-immediate");
-  }catch(e){clearPlaying()}
+    /* watchdog: some tablet WebKit builds silently drop an utterance
+       (e.g. speak() right after cancel(), or no en-US voice installed).
+       If nothing started and nothing is queued, retry once. */
+    setTimeout(function(){
+      if(seq!==speakSeq||started)return;
+      var busy=false;
+      try{busy=!!(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){}
+      if(!busy)retryOrHint();
+    },900);
+  }catch(e){retryOrHint()}
   if(!voiceList.length)idle(refreshVoices,1000);
 }
 function stopSpeak(){
   speakSeq++;
+  speechActive=false;
   clearPlaying();
   try{
-    if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))
+    if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){
       speechSynthesis.cancel();
+      return true;
+    }
   }catch(e){}
+  return false;
 }
 function speak(text,manual,btn){
   text=(text||"").replace(/\s+/g," ").trim();
   if(!text)return;
-  stopSpeak();
-  systemSpeak(text,speakSeq,btn||null);
+  var cancelled=stopSpeak();
+  if(cancelled){
+    /* WebKit drops a speak() issued in the same tick as cancel();
+       a 60ms gap only when interrupting previous speech keeps
+       idle taps (the common case) truly immediate. */
+    var seq=speakSeq;
+    setPlaying(btn||null);
+    setTimeout(function(){if(seq===speakSeq)systemSpeak(text,seq,btn||null,0)},60);
+  }else{
+    systemSpeak(text,speakSeq,btn||null,0);
+  }
 }
 function toggleSpeakSentence(btn,text){
   if(btn&&btn===currentSpeakBtn&&window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){
@@ -8957,7 +9086,7 @@ var lastAutoText="",lastAutoTime=0;
 function autoRead(text,isWord){
   if(!autoReadOn||!text)return;
   var key=text.replace(/\s+/g," ").trim().toLowerCase(),now=Date.now();
-  if(key===lastAutoText&&now-lastAutoTime<1800)return;
+  if(key===lastAutoText&&now-lastAutoTime<1000)return;
   lastAutoText=key;lastAutoTime=now;
   if(isWord)readWord(text);else speak(text);
 }
@@ -8981,6 +9110,16 @@ function autoRead(text,isWord){
     try{speechSynthesis.addEventListener("voiceschanged",refreshVoices)}catch(e){}
     setTimeout(refreshVoices,500);
     setTimeout(function(){voiceHintReady=true;refreshVoices()},2500);
+    /* pre-warm on first interaction so the first tap never waits on
+       a cold voice list (notably Edge) */
+    var warmed=false;
+    var warm=function(){
+      if(warmed)return;warmed=true;
+      refreshVoices();
+      try{speechSynthesis.resume()}catch(e){}
+    };
+    document.addEventListener("pointerdown",warm,{passive:true});
+    document.addEventListener("keydown",warm);
   }
 })();
 var speakerSVG='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
@@ -9011,15 +9150,6 @@ function makeSpeakBtn(say){
   b.setAttribute("aria-pressed","false");
   b.setAttribute("data-say",say);
   b.innerHTML=speakerSVG;
-  b.addEventListener("pointerdown",function(ev){ev.stopPropagation()});
-  b.addEventListener("mousedown",function(ev){ev.preventDefault();ev.stopPropagation()});
-  b.addEventListener("touchend",function(ev){ev.stopPropagation()},{passive:true});
-  b.addEventListener("click",function(ev){
-    ev.preventDefault();ev.stopPropagation();
-    var sel=window.getSelection();
-    if(sel&&!sel.isCollapsed)sel.removeAllRanges();
-    toggleSpeakSentence(b,say);
-  });
   return b;
 }
 function bindSpeakBtn(b,say){
@@ -9027,16 +9157,31 @@ function bindSpeakBtn(b,say){
   b.setAttribute("aria-pressed","false");
   b.setAttribute("data-say",say);
   b.innerHTML=speakerSVG;
-  b.addEventListener("pointerdown",function(ev){ev.stopPropagation()});
-  b.addEventListener("mousedown",function(ev){ev.preventDefault();ev.stopPropagation()});
-  b.addEventListener("touchend",function(ev){ev.stopPropagation()},{passive:true});
-  b.addEventListener("click",function(ev){
-    ev.preventDefault();ev.stopPropagation();
-    var sel=window.getSelection();
-    if(sel&&!sel.isCollapsed)sel.removeAllRanges();
-    toggleSpeakSentence(b,say);
-  });
 }
+/* delegated speaker-button handling (one listener set for ~1600 buttons) */
+function speakBtnFromEvent(e){
+  var t=e.target;
+  if(!t||!t.closest)return null;
+  var b=t.closest(".speak[data-say]");
+  return (b&&b.closest(".article"))?b:null;
+}
+document.addEventListener("pointerdown",function(e){
+  if(speakBtnFromEvent(e))e.stopPropagation();
+},true);
+document.addEventListener("mousedown",function(e){
+  if(speakBtnFromEvent(e)){e.preventDefault();e.stopPropagation()}
+},true);
+document.addEventListener("touchend",function(e){
+  if(speakBtnFromEvent(e))e.stopPropagation();
+},{passive:true,capture:true});
+document.addEventListener("click",function(e){
+  var b=speakBtnFromEvent(e);
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var sel=window.getSelection();
+  if(sel&&!sel.isCollapsed)sel.removeAllRanges();
+  toggleSpeakSentence(b,b.getAttribute("data-say"));
+},true);
 /* explicitly marked sentences (chapter 5 onwards) */
 $$(".article .sent").forEach(function(el){
   var say=cleanSay(el.textContent);
@@ -9216,8 +9361,8 @@ function showPop(html,x,yBottom,yTop){
   pop.scrollTop=0;
   pop.classList.add("show");
   popScrollY=window.scrollY;
-  if(window.innerWidth>1020){
-    var w=pop.offsetWidth,h=pop.offsetHeight;
+  if(window.innerWidth>1240){
+    var w=Math.min(380,window.innerWidth-24),h=pop.offsetHeight;
     var left=Math.min(Math.max(12,x-w/2),window.innerWidth-w-12);
     var top=yBottom+14;
     if(top+h>window.innerHeight-12)top=Math.max(12,(yTop==null?yBottom:yTop)-h-14);
@@ -9226,7 +9371,10 @@ function showPop(html,x,yBottom,yTop){
   var c=$(".close",pop);
   if(c)c.addEventListener("click",hidePop);
 }
-function hidePop(){pop.classList.remove("show");lastPopKey="";clearHighlight();stopSpeak()}
+function hidePop(){
+  if(!pop.classList.contains("show")&&!speechActive&&!currentSpeakBtn)return;
+  pop.classList.remove("show");lastPopKey="";clearHighlight();stopSpeak();
+}
 /* ---------- sentence translation: handout examples first, then free APIs ---------- */
 var SENT_ZH={
 "The tiny cat runs so fast and it catches two big mice in the street.":"这只小猫跑得很快，在街上抓住了两只大老鼠。",
@@ -9348,10 +9496,12 @@ $$(".wordlist span").forEach(function(sp){
   var en=$(".en",sp),i=$("i",sp);
   if(en&&i)sentMap[normSent(en.textContent)]=i.textContent.trim();
 });
+var sentKeys=null;
 function localTranslate(text){
   var n=normSent(text);
   if(sentMap[n])return sentMap[n];
-  var keys=Object.keys(sentMap);
+  if(!sentKeys)sentKeys=Object.keys(sentMap);
+  var keys=sentKeys;
   for(var i=0;i<keys.length;i++){
     var k=keys[i];
     if(k.length>=14&&(k.indexOf(n)===0||n.indexOf(k)===0)&&Math.min(k.length,n.length)/Math.max(k.length,n.length)>=0.75)
@@ -9536,6 +9686,8 @@ function handleSelection(){
 }
 document.addEventListener("mouseup",function(e){
   if(pop.contains(e.target))return;
+  var sel=window.getSelection();
+  if(!sel||sel.isCollapsed)return;
   clearTimeout(popTimer);
   handleSelection();
 });
@@ -9642,6 +9794,10 @@ if(menuBtn)menuBtn.addEventListener("click",openDrawer);
 if(drawerClose)drawerClose.addEventListener("click",closeDrawer);
 if(drawerOverlay)drawerOverlay.addEventListener("click",closeDrawer);
 $$("#side-nav a").forEach(function(a){a.addEventListener("click",closeDrawer)});
+window.addEventListener("resize",function(){
+  if(window.innerWidth>1240)closeDrawer();
+  docHeight=0;requestScrollUpdate();
+});
 
 /* ---------- exam-only mode + exam answer reveal ---------- */
 $$(".exam-toggle-btn").forEach(function(btn){
@@ -9652,7 +9808,8 @@ $$(".exam-toggle-btn").forEach(function(btn){
       b.textContent=on?"显示全部":"只看考点";
     });
     closeDrawer();
-    window.scrollTo({top:0,behavior:"smooth"});
+    docHeight=0;requestScrollUpdate();
+    window.scrollTo({top:0,behavior:window.scrollY>2400?"auto":"smooth"});
   });
 });
 $$(".exam-ans-btn").forEach(function(btn){
@@ -9664,27 +9821,121 @@ $$(".exam-ans-btn").forEach(function(btn){
   });
 });
 
-/* ---------- scrollspy + progress ---------- */
-var links=$$("#side-nav li a");
-var sections=links.map(function(a){return document.querySelector(a.getAttribute("href"))}).filter(Boolean);
-function onScroll(){
-  var st=window.scrollY,dh=document.documentElement.scrollHeight-window.innerHeight;
-  if(pop.classList.contains("show")&&window.innerWidth>1020&&Math.abs(st-popScrollY)>60)hidePop();
-  $("#progress").style.width=(dh>0?(st/dh*100):0)+"%";
-  var current=null;
-  sections.forEach(function(s){if(s.getBoundingClientRect().top<160)current=s});
-  links.forEach(function(a){
-    a.classList.toggle("active",!!current&&a.getAttribute("href")==="#"+current.id);
+/* ---------- scrollspy + progress ----------
+   The old handler ran on every scroll event, read scrollHeight (forcing a
+   full synchronous layout of all 14 chapters whenever layout was dirty,
+   e.g. right after a font-size change) and measured ~109 sections with
+   getBoundingClientRect. Now: IntersectionObserver for the active nav
+   item, and a rAF-throttled progress bar with a cached document height. */
+var progressEl=$("#progress");
+var docHeight=0,scrollTicking=false;
+function updateProgress(){
+  scrollTicking=false;
+  var st=window.scrollY;
+  if(pop.classList.contains("show")&&window.innerWidth>1240&&Math.abs(st-popScrollY)>60)hidePop();
+  if(!docHeight)docHeight=document.documentElement.scrollHeight-window.innerHeight;
+  var p=docHeight>0?Math.min(1,Math.max(0,st/docHeight)):0;
+  if(progressEl)progressEl.style.transform="scaleX("+p+")";
+}
+function requestScrollUpdate(){
+  if(scrollTicking)return;
+  scrollTicking=true;
+  requestAnimationFrame(updateProgress);
+}
+window.addEventListener("scroll",requestScrollUpdate,{passive:true});
+var navLinks=$$("#side-nav li a");
+var linkById={};
+navLinks.forEach(function(a){linkById[a.getAttribute("href").slice(1)]=a});
+var activeLink=null,currentSectionId=null;
+function setActiveSection(id){
+  if(id===currentSectionId)return;
+  currentSectionId=id;
+  if(activeLink)activeLink.classList.remove("active");
+  activeLink=linkById[id]||null;
+  if(activeLink)activeLink.classList.add("active");
+}
+if(window.IntersectionObserver){
+  var spy=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting)setActiveSection(en.target.id);
+    });
+  },{rootMargin:"-150px 0px -65% 0px"});
+  navLinks.forEach(function(a){
+    var sec=document.getElementById(a.getAttribute("href").slice(1));
+    if(sec)spy.observe(sec);
   });
 }
-window.addEventListener("scroll",onScroll,{passive:true});
-onScroll();
+updateProgress();
 
-/* ---------- font size & theme ---------- */
-var fs=17;
-var dec=$("#font-dec"),inc=$("#font-inc");
-if(dec)dec.addEventListener("click",function(){fs=Math.max(15,fs-1);document.documentElement.style.setProperty("--fs",fs+"px")});
-if(inc)inc.addEventListener("click",function(){fs=Math.min(20,fs+1);document.documentElement.style.setProperty("--fs",fs+"px")});
+/* opening the page on a #section link: off-screen topics have estimated
+   heights, so re-align to the target once layout settles (unless the
+   reader has already started scrolling). */
+(function(){
+  var id=(location.hash||"").slice(1);
+  var target=id&&document.getElementById(id);
+  if(!target)return;
+  var userMoved=false;
+  ["wheel","touchstart","pointerdown","keydown"].forEach(function(ev){
+    window.addEventListener(ev,function(){userMoved=true},{passive:true,once:true});
+  });
+  [60,450].forEach(function(ms){
+    setTimeout(function(){
+      if(!userMoved)target.scrollIntoView({block:"start"});
+    },ms);
+  });
+})();
+
+/* in-page jumps: smooth only for short hops. Smooth-scrolling across the
+   whole book forces Chrome to render every chapter on the way and can
+   lock the main thread for seconds on slower machines. */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var a=t.closest('a[href^="#"]');
+  if(!a)return;
+  var id=a.getAttribute("href").slice(1);
+  var target=id&&document.getElementById(id);
+  if(!target)return;
+  e.preventDefault();
+  closeDrawer();
+  var dist=Math.abs(target.getBoundingClientRect().top);
+  target.scrollIntoView({behavior:dist>2400?"auto":"smooth",block:"start"});
+  try{history.replaceState(null,"","#"+id)}catch(err){}
+  docHeight=0;requestScrollUpdate();
+});
+
+/* ---------- font size & theme ----------
+   Rapid clicks are coalesced into a single application: each application
+   re-lays-out the visible text, so three quick clicks used to queue three
+   full-page layouts back to back and freeze Chrome. The readout updates
+   instantly; the size itself applies once, ~180ms after the last click,
+   keeping the section you are reading in place. */
+var fs=17,fsPending=17,fsTimer=null;
+var dec=$("#font-dec"),inc=$("#font-inc"),fontVal=$("#font-val");
+function applyFontSize(){
+  fsTimer=null;
+  if(fsPending===fs)return;
+  var anchor=currentSectionId?document.getElementById(currentSectionId):null;
+  var anchorTop=anchor?anchor.getBoundingClientRect().top:null;
+  fs=fsPending;
+  document.documentElement.style.setProperty("--fs",fs+"px");
+  docHeight=0;
+  requestAnimationFrame(function(){
+    if(anchor&&anchorTop!==null){
+      var delta=anchor.getBoundingClientRect().top-anchorTop;
+      if(delta)window.scrollBy(0,delta);
+    }
+    requestScrollUpdate();
+  });
+}
+function queueFontSize(next){
+  fsPending=Math.min(20,Math.max(15,next));
+  if(fontVal)fontVal.textContent=String(fsPending);
+  clearTimeout(fsTimer);
+  fsTimer=setTimeout(applyFontSize,180);
+}
+if(dec)dec.addEventListener("click",function(){queueFontSize(fsPending-1)});
+if(inc)inc.addEventListener("click",function(){queueFontSize(fsPending+1)});
 var themeBtn=$("#theme-btn");
 if(themeBtn)themeBtn.addEventListener("click",function(){
   var root=document.documentElement;
