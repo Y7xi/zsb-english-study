@@ -21,6 +21,8 @@
   --shadow:0 12px 40px rgba(20,24,32,.14),0 2px 8px rgba(20,24,32,.08);
   --radius:14px;
   --fs:17px;
+  --side-w:292px;
+  --drawer-w:min(86vw,340px);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -61,9 +63,36 @@ u{text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-
 /* ---------- layout ---------- */
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
 .layout{display:flex;max-width:1440px;margin:0 auto;align-items:flex-start}
-aside{position:sticky;top:0;width:292px;flex:0 0 292px;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;
+aside{position:sticky;top:0;width:var(--side-w);flex:0 0 var(--side-w);height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
-  padding:28px 18px 40px 28px;scrollbar-width:thin}
+  padding:28px 18px 40px 28px;scrollbar-width:thin;
+  transition:width .18s ease,flex-basis .18s ease}
+body.side-dragging aside{transition:none}
+body.side-dragging{cursor:ew-resize;user-select:none;-webkit-user-select:none}
+/* drag handle on the sidebar's right edge: drag to resize, drag fully
+   left (or double-click) to collapse. Fixed-positioned so it stays put
+   while the sidebar scrolls; the left offset accounts for the centred
+   1440px layout on wide screens. */
+#side-resizer{position:fixed;top:0;bottom:0;width:14px;z-index:95;cursor:ew-resize;touch-action:none;
+  left:calc(max(0px,(100vw - 1440px)/2) + var(--side-w) - 7px);-webkit-tap-highlight-color:transparent}
+#side-resizer::before{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;background:transparent;transition:background .15s}
+#side-resizer::after{content:"";position:absolute;top:50%;left:5px;width:4px;height:46px;transform:translateY(-50%);
+  border-radius:99px;background:var(--ink3);opacity:.45;transition:opacity .15s,background .15s}
+#side-resizer:hover::before,body.side-dragging #side-resizer::before{background:var(--accent)}
+#side-resizer:hover::after,body.side-dragging #side-resizer::after{background:var(--accent);opacity:1}
+#side-resizer:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* floating reopen pill, only while the desktop sidebar is collapsed */
+#side-open{display:none;position:fixed;top:14px;left:14px;z-index:95;align-items:center;gap:6px;
+  min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+  font-size:15px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#side-open:hover{color:var(--accent-ink);border-color:var(--accent)}
+#side-open:active{background:var(--accent-soft);color:var(--accent-ink)}
+@media (min-width:1441px),(min-width:1241px) and (pointer:fine){
+  body.side-collapsed aside{display:none}
+  body.side-collapsed .article{max-width:880px}
+  body.side-collapsed #side-open{display:inline-flex}
+}
 main{flex:1;min-width:0;padding:0 40px 120px}
 .article{max-width:820px;margin:0 auto}
 
@@ -104,7 +133,16 @@ nav li a.active{color:var(--accent-ink);background:var(--accent-soft);font-weigh
   box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #voice-toast.show{opacity:1;transform:translate(-50%,0)}
 #drawer-overlay{display:none}
-.drawer-close{display:none}
+/* collapse (desktop «) / close (drawer ×) button, fixed to the sidebar's
+   top-right corner so it stays reachable while the sidebar scrolls */
+.drawer-close{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;z-index:95;
+  left:calc(max(0px,(100vw - 1440px)/2) + var(--side-w) - 54px);
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+  color:var(--ink2);font-size:19px;line-height:1;box-shadow:0 2px 10px rgba(20,24,32,.08);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.drawer-close:hover{color:var(--accent-ink);border-color:var(--accent)}
+.drawer-close:active{background:var(--accent-soft);color:var(--accent-ink)}
+aside .brand{padding-right:46px}
 ::highlight(dict-word){background:var(--sel)}
 
 /* ---------- article ---------- */
@@ -366,7 +404,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
   /* sidebar becomes a slide-in drawer */
   .layout{display:block;max-width:100%}
   aside{display:none;position:fixed;top:0;left:0;bottom:0;z-index:90;
-    width:340px;width:min(86vw,340px);flex:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;background:var(--bg);
+    width:var(--drawer-w);max-width:92vw;flex:none;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;background:var(--bg);
     overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;touch-action:pan-y;
     padding:22px 20px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) 22px;
@@ -377,10 +415,8 @@ body.exam-only .exam-card{border-color:var(--accent)}
   #drawer-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:85;background:rgba(10,12,16,.45)}
   body.drawer-open #drawer-overlay{display:block;animation:overlay-in .28s ease}
   @keyframes overlay-in{from{opacity:0}to{opacity:1}}
-  .drawer-close{display:flex;align-items:center;justify-content:center;position:absolute;top:14px;right:14px;
-    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
-    color:var(--ink2);font-size:19px;line-height:1}
-  aside .brand{padding-right:48px}
+  .drawer-close{left:calc(min(var(--drawer-w),92vw) - 56px);width:42px;height:42px}
+  #side-resizer{left:calc(min(var(--drawer-w),92vw) - 7px)}
   aside .dict-search input{font-size:16px;min-height:46px}
   nav .chap-title{padding:10px}
   nav li a{padding:9px 10px;font-size:15px}
@@ -446,7 +482,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
   main{padding:0 34px 110px}
   .topbar{margin:0 -34px;padding:12px 34px}
   .article{max-width:880px}
-  aside{width:min(62vw,384px)}
+  :root{--drawer-w:min(62vw,384px)}
   section.topic{contain-intrinsic-size:auto 2200px}
   #dict-pop{left:50%!important;right:auto;width:min(540px,calc(100vw - 56px));
     bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -458,7 +494,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
   nav .chap-title{padding:10px}
   nav li a{padding:9px 10px;font-size:15px}
   .side-tools button{min-height:44px}
-  aside{width:312px;flex-basis:312px}
+  :root{--side-w:312px}
 }
 @media (prefers-reduced-motion:reduce){
   aside,#dict-pop,#drawer-overlay{transition:none;animation:none}
@@ -466,7 +502,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
 }
 @media print{
   section.topic{content-visibility:visible;contain-intrinsic-size:none}
-  aside,.topbar,#dict-pop,#progress,.speak,.side-tools,#voice-toast{display:none!important}
+  aside,.topbar,#dict-pop,#progress,.speak,.side-tools,#voice-toast,#side-resizer,#side-open,.drawer-close{display:none!important}
   body{background:#fff} main{padding:0}
   .quiz .explain{display:block}
   .blank,.reveal-line .ans{color:var(--accent-ink)}
@@ -488,7 +524,7 @@ body.exam-only .exam-card{border-color:var(--accent)}
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="dict-input" type="search" placeholder="查单词，如 knowledge" autocomplete="off">
   </div>
-  <p class="hint"><b>点词查义：</b>点正文里任意英文单词，或选中短语、整句，会自动美音朗读并弹出释义；点空白处关闭。也可以在上面搜索框直接查。</p>
+  <p class="hint"><b>点词查义：</b>点正文里任意英文单词，或选中短语、整句，会自动美音朗读并弹出释义；点空白处关闭。也可以在上面搜索框直接查。<b>侧边栏</b>右边缘可以左右拖动调宽，拖到最左可以收起，收起后正文居中，点「目录」再展开。</p>
   <div class="voice-settings">
     <div class="vs-row"><span>点词自动朗读</span><button type="button" id="auto-read-switch" class="switch on" role="switch" aria-checked="true" aria-label="点词自动朗读"><span></span></button></div>
     <p class="vs-hint" id="voice-hint" hidden></p>
@@ -681,7 +717,9 @@ body.exam-only .exam-card{border-color:var(--accent)}
     <button id="font-inc" type="button">字号 +</button>
     <button id="theme-btn" type="button">深色模式</button>
   </div>
+  <div id="side-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整侧边栏宽度" title="左右拖动调整宽度；拖到最左收起" tabindex="0"></div>
 </aside>
+<button type="button" id="side-open" aria-label="展开侧边栏" aria-controls="sidebar" aria-expanded="false" title="展开侧边栏">» 目录</button>
 
 <main>
 <div class="topbar">
@@ -698,22 +736,70 @@ body.exam-only .exam-card{border-color:var(--accent)}
   </nav>
 </div>
 <script>
-/* Drawer first: bind the menu button as soon as it exists, before the
-   article and the big dictionary script at the end of the file parse.
-   On a slow tablet that parse can take seconds, and a tap landing in
-   that window used to hit a dead button. Opening/closing only adds or
-   removes a class, so the main script binding the same controls later
-   is harmless. Touch is handled on touchend (with a movement guard so
-   a scroll starting on the button does not open the drawer) in case a
-   tablet browser swallows the synthetic click. */
+/* Sidebar controller, bound as soon as the sidebar/topbar exist, before
+   the article and the big dictionary script at the end of the file
+   parse. On a slow tablet that parse can take seconds, and a tap
+   landing in that window used to hit a dead button. This is the single
+   owner of sidebar state; the main script delegates to window.__sideCtl
+   instead of binding the same controls again (double-binding a toggle
+   would open and instantly close the drawer: "tap does nothing").
+   Desktop / large tablet: sidebar sits in the layout, can be dragged
+   wider/narrower by its right edge, and collapses away (drag fully
+   left, double-click the edge, or the « button); the article then
+   centres in the full width and a floating » 目录 pill reopens it.
+   Phone / tablet: the sidebar is a drawer; 目录 toggles it, its right
+   edge drags to resize, and dragging it shut closes it. Widths and the
+   collapsed state are remembered. Touch is handled on touchend (with a
+   movement guard so a scroll starting on the button does not toggle,
+   and a timestamp guard so the synthetic click that follows is not
+   counted as a second tap) in case a tablet browser swallows or
+   duplicates the click. */
 (function(){
+  var root=document.documentElement,body=document.body;
   var btn=document.getElementById("menu-btn");
   var closeBtn=document.getElementById("drawer-close");
-  function open(){document.body.classList.add("drawer-open");if(btn)btn.setAttribute("aria-expanded","true");}
-  function close(){document.body.classList.remove("drawer-open");if(btn)btn.setAttribute("aria-expanded","false");}
+  var openBtn=document.getElementById("side-open");
+  var aside=document.getElementById("sidebar");
+  var handle=document.getElementById("side-resizer");
+  var mq=window.matchMedia("(max-width:1240px), (max-width:1440px) and (pointer:coarse)");
+  function drawerMode(){return mq.matches}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  /* restore remembered width / collapsed state before the article paints */
+  var savedW=parseInt(lsGet("zsb-side-w"),10);
+  if(savedW>=220&&savedW<=460)root.style.setProperty("--side-w",savedW+"px");
+  var savedD=parseInt(lsGet("zsb-drawer-w"),10);
+  if(savedD>=260&&savedD<=520)root.style.setProperty("--drawer-w",savedD+"px");
+  if(lsGet("zsb-side-collapsed")==="1")body.classList.add("side-collapsed");
+  function syncBtn(){
+    var d=drawerMode();
+    if(closeBtn){
+      closeBtn.textContent=d?"×":"«";
+      closeBtn.setAttribute("aria-label",d?"关闭目录":"收起侧边栏");
+      closeBtn.title=d?"关闭目录":"收起侧边栏（拖动右边缘可调宽，拖到最左也可收起）";
+    }
+    if(btn)btn.setAttribute("aria-expanded",body.classList.contains("drawer-open")?"true":"false");
+    if(openBtn)openBtn.setAttribute("aria-expanded",body.classList.contains("side-collapsed")?"false":"true");
+  }
+  /* layout width changed: let the main script refresh its cached
+     document height / progress bar via its resize handler */
+  function pingLayout(){try{window.dispatchEvent(new Event("resize"))}catch(e){}}
+  function openDrawer(){
+    body.classList.add("drawer-open");
+    var pop=document.getElementById("dict-pop");
+    if(pop)pop.classList.remove("show");
+    syncBtn();
+  }
+  function closeDrawer(){body.classList.remove("drawer-open");syncBtn();}
+  function setCollapsed(on){
+    body.classList.toggle("side-collapsed",!!on);
+    lsSet("zsb-side-collapsed",on?"1":"0");
+    syncBtn();pingLayout();
+  }
   function tap(el,fn){
     if(!el)return;
-    var sx=0,sy=0;
+    var sx=0,sy=0,lastTouch=0;
     el.addEventListener("touchstart",function(e){
       var t=e.changedTouches&&e.changedTouches[0];
       if(t){sx=t.clientX;sy=t.clientY;}
@@ -721,20 +807,132 @@ body.exam-only .exam-card{border-color:var(--accent)}
     el.addEventListener("touchend",function(e){
       var t=e.changedTouches&&e.changedTouches[0];
       if(t&&(Math.abs(t.clientX-sx)>12||Math.abs(t.clientY-sy)>12))return;
+      lastTouch=Date.now();
       e.preventDefault();fn();
     },{passive:false});
-    el.addEventListener("click",fn);
+    el.addEventListener("click",function(){
+      if(Date.now()-lastTouch<700)return;
+      fn();
+    });
   }
-  tap(btn,open);
-  tap(closeBtn,close);
+  tap(btn,function(){
+    if(body.classList.contains("drawer-open"))closeDrawer();else openDrawer();
+  });
+  tap(closeBtn,function(){
+    if(drawerMode())closeDrawer();else setCollapsed(true);
+  });
+  tap(openBtn,function(){setCollapsed(false);});
   document.addEventListener("click",function(e){
     var t=e.target;if(!t)return;
-    if(t.id==="drawer-overlay")close();
-    else if(t.closest&&t.closest("#side-nav a"))close();
+    if(t.id==="drawer-overlay")closeDrawer();
+    else if(t.closest&&t.closest("#side-nav a"))closeDrawer();
   });
   document.addEventListener("touchend",function(e){
-    if(e.target&&e.target.id==="drawer-overlay"){e.preventDefault();close();}
+    if(e.target&&e.target.id==="drawer-overlay"){e.preventDefault();closeDrawer();}
   },{passive:false});
+  function onModeChange(){
+    if(!drawerMode())closeDrawer();
+    syncBtn();
+  }
+  if(mq.addEventListener)mq.addEventListener("change",onModeChange);
+  else if(mq.addListener)mq.addListener(onModeChange);
+  syncBtn();
+
+  /* ---------- drag the right edge to resize / collapse ---------- */
+  var drag=null,rafId=0;
+  function applyDrag(){
+    rafId=0;
+    if(!drag)return;
+    var w=drag.startW+(drag.x-drag.startX);
+    if(drag.drawer){
+      w=clamp(w,110,Math.min(520,window.innerWidth*0.92));
+      root.style.setProperty("--drawer-w",Math.round(w)+"px");
+    }else{
+      w=clamp(w,120,Math.min(460,window.innerWidth*0.45));
+      root.style.setProperty("--side-w",Math.round(w)+"px");
+    }
+    drag.w=w;
+  }
+  function finishDrag(cancelled){
+    if(!drag)return;
+    if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+    if(!cancelled)applyDrag();
+    var d=drag;drag=null;
+    body.classList.remove("side-dragging");
+    if(d.drawer){
+      if(d.w<190){
+        /* dragged shut: close, and restore the width it had */
+        var prevD=Math.round(clamp(d.startW,260,520));
+        root.style.setProperty("--drawer-w",prevD+"px");
+        lsSet("zsb-drawer-w",String(prevD));
+        closeDrawer();
+      }else{
+        var wD=Math.round(clamp(d.w,260,520));
+        root.style.setProperty("--drawer-w",wD+"px");
+        lsSet("zsb-drawer-w",String(wD));
+      }
+    }else if(d.w<175){
+      /* dragged fully left: collapse, keeping the width for reopening */
+      var prevW=Math.round(clamp(d.startW,220,460));
+      root.style.setProperty("--side-w",prevW+"px");
+      lsSet("zsb-side-w",String(prevW));
+      setCollapsed(true);
+    }else{
+      var wS=Math.round(clamp(d.w,220,460));
+      root.style.setProperty("--side-w",wS+"px");
+      lsSet("zsb-side-w",String(wS));
+      pingLayout();
+    }
+  }
+  if(handle&&aside){
+    handle.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      var startW=aside.getBoundingClientRect().width;
+      drag={drawer:drawerMode(),startX:e.clientX,x:e.clientX,startW:startW,w:startW};
+      body.classList.add("side-dragging");
+      try{handle.setPointerCapture(e.pointerId)}catch(err){}
+      e.preventDefault();
+    });
+    handle.addEventListener("pointermove",function(e){
+      if(!drag)return;
+      drag.x=e.clientX;
+      if(!rafId)rafId=requestAnimationFrame(applyDrag);
+    });
+    handle.addEventListener("pointerup",function(e){
+      if(drag)drag.x=e.clientX;
+      finishDrag(false);
+    });
+    handle.addEventListener("pointercancel",function(){finishDrag(true);});
+    handle.addEventListener("dblclick",function(){
+      if(drawerMode())closeDrawer();else setCollapsed(true);
+    });
+    handle.addEventListener("keydown",function(e){
+      var step=e.shiftKey?32:16;
+      if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+        var cur=aside.getBoundingClientRect().width+(e.key==="ArrowRight"?step:-step);
+        if(drawerMode()){
+          cur=Math.round(clamp(cur,260,520));
+          root.style.setProperty("--drawer-w",cur+"px");
+          lsSet("zsb-drawer-w",String(cur));
+        }else{
+          cur=Math.round(clamp(cur,220,460));
+          root.style.setProperty("--side-w",cur+"px");
+          lsSet("zsb-side-w",String(cur));
+          pingLayout();
+        }
+        e.preventDefault();
+      }else if(e.key==="Home"){
+        if(drawerMode())closeDrawer();else setCollapsed(true);
+        e.preventDefault();
+      }
+    });
+  }
+  window.__sideCtl={
+    openDrawer:openDrawer,
+    closeDrawer:closeDrawer,
+    setCollapsed:setCollapsed,
+    drawerMode:drawerMode
+  };
 })();
 </script>
 
@@ -9820,21 +10018,34 @@ document.addEventListener("click",function(e){
   }
 });
 
-/* ---------- mobile drawer (sidebar) ---------- */
+/* ---------- sidebar / drawer ----------
+   State is owned by the early controller script (window.__sideCtl),
+   which also handles collapse + drag-resize; delegate to it so the
+   controls are never bound twice. The fallback below only runs if
+   that script somehow did not. */
 var menuBtn=$("#menu-btn"),drawerClose=$("#drawer-close"),drawerOverlay=$("#drawer-overlay");
+var sideCtl=window.__sideCtl||null;
 function openDrawer(){
-  document.body.classList.add("drawer-open");
-  if(menuBtn)menuBtn.setAttribute("aria-expanded","true");
+  if(sideCtl)sideCtl.openDrawer();
+  else{
+    document.body.classList.add("drawer-open");
+    if(menuBtn)menuBtn.setAttribute("aria-expanded","true");
+  }
   hidePop();
 }
 function closeDrawer(){
-  document.body.classList.remove("drawer-open");
-  if(menuBtn)menuBtn.setAttribute("aria-expanded","false");
+  if(sideCtl)sideCtl.closeDrawer();
+  else{
+    document.body.classList.remove("drawer-open");
+    if(menuBtn)menuBtn.setAttribute("aria-expanded","false");
+  }
 }
-if(menuBtn)menuBtn.addEventListener("click",openDrawer);
-if(drawerClose)drawerClose.addEventListener("click",closeDrawer);
-if(drawerOverlay)drawerOverlay.addEventListener("click",closeDrawer);
-$$("#side-nav a").forEach(function(a){a.addEventListener("click",closeDrawer)});
+if(!sideCtl){
+  if(menuBtn)menuBtn.addEventListener("click",openDrawer);
+  if(drawerClose)drawerClose.addEventListener("click",closeDrawer);
+  if(drawerOverlay)drawerOverlay.addEventListener("click",closeDrawer);
+  $$("#side-nav a").forEach(function(a){a.addEventListener("click",closeDrawer)});
+}
 window.addEventListener("resize",function(){
   if(window.innerWidth>1440||(window.innerWidth>1240&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches))closeDrawer();
   docHeight=0;requestScrollUpdate();
