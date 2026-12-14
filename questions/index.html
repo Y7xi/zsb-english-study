@@ -416,6 +416,7 @@ var CATS=[
 ];
 var catById={};CATS.forEach(function(c){catById[c.id]=c});
 var chCount={};
+var VOCAB=DATA.qs.map(function(q){return q.vocab||""});
 var QS=DATA.qs.map(function(q,i){
   q.id=q.cat+"-"+q.no;q.idx=i;
   q.cat=CAT2CH[q.cat]||q.cat;
@@ -1425,49 +1426,268 @@ function showPop(html,x,yBottom,yTop){
   var c=$(".close",pop);
   if(c)c.addEventListener("click",hidePop);
 }
+var popToken=0;
 function hidePop(){
   if(!pop.classList.contains("show"))return;
+  popToken++;
   pop.classList.remove("show");lastPopKey="";clearHighlight();
 }
-function fetchTimeout(url,opts,ms){
+function fetchTimeout(url,opts,ms,signal){
   opts=opts||{};
   if(!window.AbortController)return fetch(url,opts);
   var c=new AbortController();opts.signal=c.signal;
   var t=setTimeout(function(){c.abort()},ms);
+  if(signal){
+    if(signal.aborted)c.abort();
+    else signal.addEventListener("abort",function(){c.abort()});
+  }
   return fetch(url,opts).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e});
 }
-function validZh(t){return !!t&&/[\u4e00-\u9fff]/.test(t)&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(t)}
-function transBuiltin(text){
-  if(!window.Translator||!Translator.availability)return Promise.reject(new Error("no builtin"));
-  return Translator.availability({sourceLanguage:"en",targetLanguage:"zh"}).then(function(a){
-    if(a!=="available")throw new Error("not ready");
-    return Translator.create({sourceLanguage:"en",targetLanguage:"zh"});
-  }).then(function(tr){return tr.translate(text)});
+
+/* ================= built-in translations =================
+   Same scheme as the knowledge-point page: every question already carries
+   its whole-sentence Chinese in q.trans, and explain/similar/point/vocab
+   carry English examples and phrases right next to their Chinese. Those
+   pairs are indexed once at load (keyed by normSent), so selecting a stem
+   sentence, an example sentence or a common phrase shows Chinese in the
+   first frame with zero network wait. Only a selection with no built-in
+   hit goes online, via the parallel race below. */
+function normSent(t){
+  return String(t||"").toLowerCase().replace(/[’‘]/g,"'")
+    .replace(/（/g,"(").replace(/）/g,")").replace(/\([^)]*\)/g," ")
+    .replace(/[^a-z0-9']+/g," ").replace(/\s+/g," ").trim();
 }
-function transTencent(text){
-  var payload={header:{fn:"auto_translation",session:"",
-      client_key:"browser-chrome-120.0.0-Windows 10-"+Math.random().toString(36).slice(2)+"-"+Date.now(),user:""},
-    type:"plain",model_category:"normal",text_domain:"",
-    source:{lang:"en",text_list:[text]},target:{lang:"zh"}};
-  return fetchTimeout("https://transmart.qq.com/api/imt",{
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
-  },6000).then(function(r){return r.json()}).then(function(d){
-    var t=d&&d.auto_translation&&d.auto_translation[0];
+var sentMap={},transCache={};
+function addSent(en,zh){
+  if(!en||!zh||!/[\u4e00-\u9fff]/.test(zh))return;
+  var k=normSent(en);
+  if(k.length<3||k.indexOf(" ")<0||sentMap[k])return;
+  zh=String(zh).replace(/^[\s：:，,；;、]+/,"").replace(/[\s，,；;、）)]+$/,"");
+  if(zh.length<2)return;
+  /* grammar notes that follow a pattern ("in spite of 后接名词…") are not
+     translations; skipping them lets a later real gloss win the key */
+  if(/^(后接|前接|谓语)/.test(zh))return;
+  if(/^(主动|被动|单数|复数|倒装错误|不能单独作谓语)$/.test(zh))return;
+  if(/^表/.test(zh)&&zh.length<=12)return;
+  sentMap[k]=zh;
+}
+function splitEnSentences(t){
+  return (String(t).match(/[^.?!]+(?:[.?!]+|$)/g)||[])
+    .map(function(x){return x.trim()})
+    .filter(function(x){return /[A-Za-z]{2,}/.test(x)});
+}
+function splitZhSentences(t){
+  return (String(t).match(/[^。！？]+[。！？]?/g)||[])
+    .map(function(x){return x.trim()})
+    .filter(function(x){return /[\u4e00-\u9fff]/.test(x)});
+}
+/* common exam phrases, so a short selection hits instantly even when the
+   explanations only use the phrase inside a longer sentence */
+var PHRASE_ZH={
+"as if":"好像","as though":"好像","in spite of":"尽管","thanks to":"多亏了",
+"because of":"因为","instead of":"代替，而不是","rather than":"而不是",
+"as well as":"和……一样；也","as soon as":"一……就……","as long as":"只要",
+"as far as":"就……而言；远到","so that":"以便；以至于","even if":"即使",
+"even though":"即使","no matter":"无论","in case":"以防万一","in order to":"为了",
+"so as to":"为了","used to":"过去常常","be used to":"习惯于","get used to":"习惯于",
+"look forward to":"期待","pay attention to":"注意","belong to":"属于",
+"lead to":"导致","refer to":"指的是；提到","according to":"根据","due to":"由于",
+"owing to":"由于","in addition":"此外","in fact":"事实上","in general":"一般来说",
+"in particular":"尤其","on time":"准时","in time":"及时","at first":"起初",
+"at last":"终于","at least":"至少","at most":"至多","more than":"多于；不仅仅",
+"less than":"少于","would rather":"宁愿","had better":"最好","have to":"不得不",
+"ought to":"应该","be able to":"能够","be going to":"打算；将要","be about to":"即将",
+"tend to":"倾向于","fail to":"未能","manage to":"成功做到","seem to":"似乎",
+"appear to":"似乎","happen to":"碰巧","turn out":"结果是","make sure":"确保",
+"take part in":"参加","take place":"发生","take care of":"照顾","look after":"照顾",
+"look for":"寻找","look up":"查阅；抬头看","look into":"调查","give up":"放弃",
+"put off":"推迟","put up with":"忍受","come up with":"想出","come across":"偶遇",
+"run out of":"用完","get along with":"与……相处","get rid of":"摆脱",
+"keep up with":"跟上","catch up with":"追上","make up for":"弥补",
+"make use of":"利用","take advantage of":"利用","in charge of":"负责",
+"in need":"需要帮助的","by mistake":"错误地","by chance":"偶然",
+"by the way":"顺便说一下","in other words":"换句话说","as a result":"结果",
+"as a matter of fact":"事实上","for example":"例如","for instance":"例如",
+"such as":"例如","kind of":"有点儿","sort of":"有点儿","a lot of":"许多",
+"lots of":"许多","plenty of":"大量","a number of":"许多","the number of":"……的数量",
+"each other":"互相","one another":"互相","by oneself":"独自","in person":"亲自",
+"on purpose":"故意","with the help of":"在……的帮助下","without doubt":"毫无疑问",
+"no doubt":"无疑","sooner or later":"迟早","day by day":"一天天地",
+"step by step":"逐步地","more and more":"越来越","less and less":"越来越少",
+"not only":"不仅","but also":"而且","either or":"要么……要么……",
+"neither nor":"既不……也不……","both and":"两者都","whether or not":"是否",
+"in the end":"最后","at the end of":"在……的末尾","in front of":"在……前面",
+"in the middle of":"在……中间","on the other hand":"另一方面","in a word":"总之",
+"above all":"首先；最重要的是","after all":"毕竟","first of all":"首先",
+"last but not least":"最后但同样重要的","in brief":"简言之","to be honest":"说实话",
+"generally speaking":"一般来说","in my opinion":"在我看来",
+"as we all know":"众所周知","it is said that":"据说","be interested in":"对……感兴趣",
+"be good at":"擅长","be afraid of":"害怕","be proud of":"为……自豪",
+"be famous for":"以……闻名","be different from":"与……不同","be similar to":"与……相似",
+"be satisfied with":"对……满意","be worried about":"担心","be careful about":"小心",
+"be responsible for":"对……负责","be aware of":"意识到","be based on":"基于",
+"be made of":"由……制成（看得出原料）","be made from":"由……制成（看不出原料）",
+"be covered with":"被……覆盖","be filled with":"充满","be full of":"充满",
+"be short of":"缺乏","be tired of":"厌倦","be used for":"用于","be known as":"被称为",
+"be known for":"以……闻名","be regarded as":"被看作","be considered as":"被认为",
+"as a whole":"总体上","in total":"总共","in all":"总共","at present":"目前",
+"at the moment":"此刻","in the future":"将来","in the past":"过去",
+"from now on":"从现在起","up to now":"到目前为止","so far":"到目前为止",
+"in recent years":"近年来","on the contrary":"相反","in contrast":"相比之下",
+"compared with":"与……相比","in terms of":"就……而言","with regard to":"关于",
+"as for":"至于","as to":"关于","in case of":"如果发生；万一","regardless of":"不管",
+"in addition to":"除……之外还","apart from":"除……之外","except for":"除……之外",
+"but for":"要不是","in view of":"鉴于","in favor of":"支持","half as good as":"不如……一半好",
+"go on doing":"继续做","cut off":"剪下；切断","leave an impression on":"给……留下印象",
+"make an impression on":"给……留下印象","as tall as":"和……一样高"
+};
+Object.keys(PHRASE_ZH).forEach(function(k){sentMap[normSent(k)]=PHRASE_ZH[k]});
+/* 1) every question stem (answers filled in, and the blank-removed form a
+      selection makes before answering) -> its built-in q.trans Chinese */
+QS.forEach(function(q){
+  var trans=q.trans||"";
+  var zi=trans.search(/[\u4e00-\u9fff]/);
+  if(zi<0)return;
+  var zh=trans.slice(zi).trim(),enPre=trans.slice(0,zi).trim();
+  if(q.type!=="table"){
+    var filled=filledSentence(q);
+    addSent(filled,zh);
+    addSent(q.stem.replace(/____/g," "),zh);
+    var ens=splitEnSentences(filled),zhs=splitZhSentences(zh);
+    if(ens.length>1&&ens.length===zhs.length)
+      ens.forEach(function(e,ix){addSent(e,zhs[ix])});
+  }
+  if(enPre)addSent(enPre,zh);
+});
+/* 2) English runs immediately followed by Chinese in the page's own text
+      (vocab phrase glosses, 同类 examples, explanations, 考点, 易错点) */
+function extractPairs(text){
+  if(!text)return;
+  var re=/[^\u4e00-\u9fff]+/g,m;
+  while((m=re.exec(text))){
+    var span=m[0];
+    if(!/[A-Za-z]{2,}/.test(span))continue;
+    var rest=text.slice(re.lastIndex);
+    if(!rest)continue;
+    var seg=span.split(/[。；\n]/).pop()
+      .replace(/^[\s：:，,、·—\-「」“”]+/,"").replace(/[\s，,、]+$/,"");
+    if(!/[A-Za-z]{2,}/.test(seg)||seg.indexOf("+")>=0)continue;
+    var words=(seg.match(/[A-Za-z][A-Za-z'-]*/g)||[]).length;
+    if(words<2)continue;
+    var ens=splitEnSentences(seg);
+    var isSent=/[.?!]\s*$/.test(seg)||words>=5;
+    var zh="";
+    if(isSent&&ens.length>1){
+      /* capture as many Chinese sentences as English ones, for alignment */
+      var seen=0,end=rest.length;
+      for(var ci=0;ci<rest.length;ci++){
+        if("。！？".indexOf(rest[ci])>=0){seen++;if(seen>=ens.length){end=ci+1;break}}
+        if(rest[ci]==="\n"){end=ci;break}
+      }
+      zh=rest.slice(0,end);
+    }else if(isSent){
+      var end1=rest.length;
+      ["。","！","？","；","\n"].forEach(function(p){
+        var ix=rest.indexOf(p);if(ix>=0&&ix+1<end1)end1=ix+1;
+      });
+      zh=rest.slice(0,end1);
+    }else{
+      var end2=rest.length;
+      ["，","。","；","、","\n","："].forEach(function(p){
+        var ix=rest.indexOf(p);if(ix>=0&&ix<end2)end2=ix;
+      });
+      zh=rest.slice(0,end2);
+      if(/[A-Za-z]{2,}/.test(zh))continue; /* gloss ran into the next item */
+    }
+    var parts=[seg];
+    if(seg.indexOf("=")>=0)seg.split("=").forEach(function(p){parts.push(p.trim())});
+    if(!isSent&&seg.indexOf("/")>=0)seg.split("/").forEach(function(p){parts.push(p.trim())});
+    parts.forEach(function(p){
+      p=p.replace(/^[^A-Za-z]+/,"");
+      addSent(p,zh);
+      var pe=splitEnSentences(p),pz=splitZhSentences(zh);
+      if(pe.length>1&&pe.length===pz.length)
+        pe.forEach(function(e,ix){addSent(e,pz[ix])});
+    });
+  }
+}
+VOCAB.forEach(function(v){
+  if(v)v.split("；").forEach(function(pair){extractPairs(pair)});
+});
+QS.forEach(function(q){extractPairs(q.similar)});
+QS.forEach(function(q){extractPairs(q.explain)});
+QS.forEach(function(q){extractPairs(q.point)});
+QS.forEach(function(q){extractPairs(q.trap)});
+var sentKeys=null;
+function localTranslate(text){
+  var n=normSent(text);
+  if(!n)return null;
+  if(sentMap[n])return sentMap[n];
+  if(n.length<12)return null;
+  if(!sentKeys)sentKeys=Object.keys(sentMap);
+  var best=null,bestRatio=0;
+  for(var i=0;i<sentKeys.length;i++){
+    var k=sentKeys[i];
+    if(k.length<14)continue;
+    var ratio=Math.min(k.length,n.length)/Math.max(k.length,n.length);
+    if(ratio<0.72||ratio<=bestRatio)continue;
+    if(k.indexOf(n)===0||n.indexOf(k)===0||(n.length>=24&&k.indexOf(n)>=0)){
+      best=sentMap[k];bestRatio=ratio;
+    }
+  }
+  return best;
+}
+/* online results are cached in localStorage (same key as the knowledge
+   page, so the two share one cache on the same site): the same phrase or
+   sentence is instant the second time it is selected. Question records
+   keep their own untouched key. */
+var TRANS_LS_KEY="zsb-trans-cache-v1",transCacheLoaded=false,transSaveTimer=null;
+function loadTransCache(){
+  if(transCacheLoaded)return;
+  transCacheLoaded=true;
+  try{
+    var raw=localStorage.getItem(TRANS_LS_KEY);
+    if(raw){var obj=JSON.parse(raw);if(obj&&typeof obj==="object")transCache=obj}
+  }catch(e){}
+}
+function saveTransCache(){
+  clearTimeout(transSaveTimer);
+  transSaveTimer=setTimeout(function(){
+    try{
+      var keys=Object.keys(transCache);
+      if(keys.length>800)keys.slice(0,keys.length-800).forEach(function(k){delete transCache[k]});
+      localStorage.setItem(TRANS_LS_KEY,JSON.stringify(transCache));
+    }catch(e){}
+  },300);
+}
+/* synchronous hit check: built-in translation or cache, zero network */
+function peekTranslate(text){
+  var local=localTranslate(text);
+  if(local)return local;
+  loadTransCache();
+  return transCache[normSent(text)]||null;
+}
+function validZh(t){return !!t&&/[\u4e00-\u9fff]/.test(t)&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(t)}
+var builtinTranslator=null;
+function transBuiltin(text,signal){
+  if(!window.Translator||!Translator.availability)return Promise.reject(new Error("no builtin"));
+  if(!builtinTranslator){
+    builtinTranslator=Translator.availability({sourceLanguage:"en",targetLanguage:"zh"}).then(function(a){
+      if(a!=="available")throw new Error("not ready");
+      return Translator.create({sourceLanguage:"en",targetLanguage:"zh"});
+    });
+    builtinTranslator.catch(function(){builtinTranslator=null});
+  }
+  return builtinTranslator.then(function(tr){
+    if(signal&&signal.aborted)throw new Error("aborted");
+    return tr.translate(text);
+  }).then(function(t){
     if(!validZh(t))throw new Error("empty");
     return t;
   });
 }
-function transMyMemory(text){
-  return fetchTimeout("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text.slice(0,480))+"&langpair=en|zh-CN",{},6000)
-    .then(function(r){return r.json()})
-    .then(function(d){
-      var t=d&&d.responseData&&d.responseData.translatedText;
-      if(!validZh(t))throw new Error("quota");
-      return t;
-    });
-}
-function transGoogle(text){
-  return fetchTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="+encodeURIComponent(text),{},5000)
+function transGoogle(text,signal){
+  return fetchTimeout("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="+encodeURIComponent(text),{},2500,signal)
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
     .then(function(d){
       var t=((d&&d[0])||[]).map(function(seg){return seg&&seg[0]||""}).join("");
@@ -1475,24 +1695,103 @@ function transGoogle(text){
       return t;
     });
 }
-var transCache={};
-function translateText(text){
-  var key=text.toLowerCase();
-  if(transCache[key])return Promise.resolve(transCache[key]);
-  var providers=[transBuiltin,transTencent,transMyMemory,transGoogle];
-  var chain=Promise.reject(new Error("start"));
-  providers.forEach(function(fn){chain=chain.catch(function(){return fn(text)})});
-  return chain.then(function(t){transCache[key]=t;return t});
+function transTencent(text,signal){
+  var payload={header:{fn:"auto_translation",session:"",
+      client_key:"browser-chrome-120.0.0-Windows 10-"+Math.random().toString(36).slice(2)+"-"+Date.now(),user:""},
+    type:"plain",model_category:"normal",text_domain:"",
+    source:{lang:"en",text_list:[text]},target:{lang:"zh"}};
+  return fetchTimeout("https://transmart.qq.com/api/imt",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+  },2500,signal).then(function(r){return r.json()}).then(function(d){
+    var t=d&&d.auto_translation&&d.auto_translation[0];
+    if(!validZh(t))throw new Error("empty");
+    return t;
+  });
 }
-function actionsHTML(isSentence){
+function transMyMemory(text,signal){
+  return fetchTimeout("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text.slice(0,480))+"&langpair=en|zh-CN",{},2500,signal)
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var t=d&&d.responseData&&d.responseData.translatedText;
+      if(!validZh(t))throw new Error("quota");
+      return t;
+    });
+}
+/* Parallel race, first success wins and the rest are cancelled. The old
+   serial chain waited out each provider's full timeout in turn (6s+6s+5s),
+   which is why a selection could take ten-plus seconds. MyMemory's free
+   quota runs out easily, so it only joins as a fallback: after 900ms with
+   no winner yet, or as soon as every primary has failed. Each attempt is
+   capped at 2.5s, so even total failure surfaces within about 3.4s. */
+function raceTranslate(text){
+  return new Promise(function(resolve,reject){
+    var settled=false,controllers=[],primaryLeft=3,totalLeft=4,fallbackStarted=false;
+    function win(t){
+      if(settled)return;
+      settled=true;
+      controllers.forEach(function(c){try{c.abort()}catch(e){}});
+      resolve(t);
+    }
+    function lose(isPrimary){
+      if(settled)return;
+      totalLeft--;
+      if(isPrimary){
+        primaryLeft--;
+        if(primaryLeft===0)startFallback();
+      }
+      if(totalLeft===0)reject(new Error("all providers failed"));
+    }
+    function attempt(fn,isPrimary){
+      var ctl=window.AbortController?new AbortController():null;
+      if(ctl)controllers.push(ctl);
+      var done=false;
+      var timer=setTimeout(function(){
+        if(done)return;
+        done=true;
+        if(ctl)try{ctl.abort()}catch(e){}
+        lose(isPrimary);
+      },2500);
+      var p;
+      try{p=fn(text,ctl?ctl.signal:undefined)}catch(e){p=Promise.reject(e)}
+      Promise.resolve(p).then(function(t){
+        if(done)return;
+        done=true;clearTimeout(timer);
+        if(validZh(t))win(t.trim());else lose(isPrimary);
+      },function(){
+        if(done)return;
+        done=true;clearTimeout(timer);lose(isPrimary);
+      });
+    }
+    function startFallback(){
+      if(fallbackStarted||settled)return;
+      fallbackStarted=true;
+      attempt(transMyMemory,false);
+    }
+    attempt(transGoogle,true);
+    attempt(transTencent,true);
+    attempt(transBuiltin,true);
+    setTimeout(startFallback,900);
+  });
+}
+function translateText(text){
+  var hit=peekTranslate(text);
+  if(hit)return Promise.resolve(hit);
+  var key=normSent(text);
+  return raceTranslate(text).then(function(t){
+    if(key){transCache[key]=t;saveTransCache()}
+    return t;
+  });
+}
+function actionsHTML(isSentence,translateLabel){
   return '<div class="actions">'
-    +(isSentence?'<button type="button" class="primary" id="pop-translate">翻译整句</button>':"")
+    +(isSentence&&translateLabel?'<button type="button" class="primary" id="pop-translate">'+translateLabel+'</button>':"")
     +'<button type="button" id="pop-speak">英文朗读</button>'
     +'<button type="button" id="pop-copy">复制</button>'
     +(isSentence?"":'<button type="button" id="pop-endef">英文释义</button>')
     +'</div>';
 }
-function bindActions(text,autoTranslate,isSentence){
+function bindActions(text,autoTranslate,isSentence,prefilledZh){
+  var token=popToken;
   var sp=$("#pop-speak",pop);
   if(sp)sp.addEventListener("click",function(){speak(text)});
   var cp=$("#pop-copy",pop);
@@ -1500,22 +1799,28 @@ function bindActions(text,autoTranslate,isSentence){
     if(navigator.clipboard)navigator.clipboard.writeText(text);
     cp.textContent="已复制";setTimeout(function(){cp.textContent="复制"},1200);
   });
-  var tr=$("#pop-translate",pop);
-  if(tr)tr.addEventListener("click",function(){
-    if(tr.disabled)return;
-    tr.disabled=true;tr.textContent="翻译中…";
+  var tr=$("#pop-translate",pop),running=false;
+  function runTranslate(){
+    if(running)return;
+    running=true;
+    if(tr){tr.disabled=true;tr.textContent="翻译中…"}
     var box=$(".trans,.loading",pop);
     if(!box){box=document.createElement("div");pop.insertBefore(box,$(".actions",pop))}
-    box.className="loading";box.textContent="正在翻译整句…";
+    box.className="loading";box.textContent="整句翻译中…";
     translateText(text).then(function(t){
+      running=false;
+      if(token!==popToken||!pop.classList.contains("show"))return;
       box.className="trans";box.textContent=t;
-      tr.textContent="翻译整句";tr.disabled=false;
+      if(tr)tr.remove();
     }).catch(function(){
+      running=false;
+      if(token!==popToken||!pop.classList.contains("show"))return;
       box.className="trans";
-      box.textContent="在线翻译暂时不可用（网络或免费接口额度问题）。可以逐个点上面的单词看释义，或稍后再点「重试翻译」。";
-      tr.textContent="重试翻译";tr.disabled=false;
+      box.textContent="整句翻译没连上，可点「重试翻译」；逐词释义在下面，可先看。";
+      if(tr){tr.textContent="重试翻译";tr.disabled=false}
     });
-  });
+  }
+  if(tr)tr.addEventListener("click",runTranslate);
   var en=$("#pop-endef",pop);
   if(en)en.addEventListener("click",function(){
     en.disabled=true;en.textContent="加载中…";
@@ -1535,10 +1840,11 @@ function bindActions(text,autoTranslate,isSentence){
       })
       .catch(function(){en.disabled=false;en.textContent="英文释义（加载失败，重试）"});
   });
-  if(autoTranslate&&tr)setTimeout(function(){if(pop.classList.contains("show"))tr.click()},60);
+  if(autoTranslate&&!prefilledZh)runTranslate();
 }
 function showWord(raw,x,yBottom,yTop){
   var r=lookup(raw);if(!r)return;
+  popToken++;
   autoRead(raw.trim());
   var html='<button type="button" class="close" aria-label="关闭">×</button>';
   html+='<div class="word">'+esc(raw.trim())+'</div>';
@@ -1549,18 +1855,24 @@ function showWord(raw,x,yBottom,yTop){
   }else{
     html+='<div class="defs">内置词典里没有这个词，点下方「英文释义」查看。</div>';
   }
-  html+=actionsHTML(false);
+  html+=actionsHTML(false,null);
   lastPopKey=raw.trim().toLowerCase();
   showPop(html,x,yBottom,yTop);
-  bindActions(raw.trim(),false,false);
+  bindActions(raw.trim(),false,false,null);
   var s2=$("#pop-speak2",pop);
   if(s2)s2.addEventListener("click",function(){speak(raw.trim())});
 }
 function showPhrase(text,x,yBottom,yTop){
   autoRead(text);
+  popToken++;
+  /* built-in or cached translation is shown in the first frame; otherwise
+     the per-word gloss below is already readable while the online race runs */
+  var zh=peekTranslate(text);
   var words=text.match(/[A-Za-z][A-Za-z'-]*/g)||[];
   var html='<button type="button" class="close" aria-label="关闭">×</button>';
   html+='<div class="word" style="font-size:20px">'+esc(text)+'</div>';
+  if(zh)html+='<div class="trans">'+esc(zh)+'</div>';
+  else html+='<div class="loading">整句翻译中…</div>';
   html+='<div class="gloss">';
   words.forEach(function(w){
     var r=lookup(w);
@@ -1568,11 +1880,11 @@ function showPhrase(text,x,yBottom,yTop){
     html+='<button type="button" class="gloss-w" data-w="'+esc(w)+'"><span class="en">'+esc(w)+'</span><span>'+esc(g)+'</span></button>';
   });
   html+='</div>';
-  html+='<div class="src-note">点上面的单词看详细释义；整句翻译在下方。</div>';
-  html+=actionsHTML(true);
+  html+='<div class="src-note">点上面的单词看详细释义。</div>';
+  html+=actionsHTML(true,zh?null:"翻译中…");
   lastPopKey=text.toLowerCase();
   showPop(html,x,yBottom,yTop);
-  bindActions(text,true,true);
+  bindActions(text,true,true,zh);
   $$(".gloss-w",pop).forEach(function(b){
     b.addEventListener("click",function(){
       clearHighlight();
