@@ -875,8 +875,9 @@ function renderPractice(){
     +'<button class="mini-btn" data-pact="shuffle" type="button">打乱顺序</button></div>';
   html+='<div class="pbar"><i style="width:'+Math.round((session.idx+1)/total*100)+'%"></i></div>';
   html+='<div class="qcard">';
-  html+='<div class="q-meta"><span class="chip">'+esc(catById[q.cat].title)+' · 本章第 '+q.chNo+' 题</span>'
-    +'<span class="chip point">考点：'+esc(q.point)+'</span>';
+  html+='<div class="q-meta"><span class="chip">'+esc(catById[q.cat].title)+' · 本章第 '+q.chNo+' 题</span>';
+  /* 考点标签答完（或复习已做过的题）才显示，未作答时不提前剧透 */
+  if(ansState)html+='<span class="chip point">考点：'+esc(q.point)+'</span>';
   if(r&&r.wrong)html+='<span class="chip wrong">错题 · 错过 '+r.w+' 次 · 连对 '+r.streak+'/3</span>';
   else if(r&&r.mastered)html+='<span class="chip mastered">已攻克</span>';
   else if(r&&r.a)html+='<span class="chip">做过 '+r.a+' 次</span>';
