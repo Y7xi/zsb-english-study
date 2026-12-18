@@ -710,16 +710,17 @@ function refreshChrome(){
   $("#top-stat").textContent=s.done?("已做 "+s.done+"/"+s.total+" 题 · 正确率 "+s.rate+"%"):"共 "+s.total+" 题";
   renderCatList();
 }
-/* 父目录（第一/二/三/四部分）可收缩，默认展开；各页面独立记状态 */
-var collapsedParts={};
-function partCollapsed(scope,part){return !!collapsedParts[scope+"|"+part]}
+/* 一级目录（部分）和二级目录（年份/章节）默认全部收缩，点击才展开，避免目录太长滑着累；
+   只记本次会话内手动展开的状态，刷新/重开恢复默认收缩；各页面（首页/导航/错题集/收藏）独立记 */
+var expandedParts={};
+function partCollapsed(scope,part){return !expandedParts[scope+"|"+part]}
 function partToggleHTML(cls,scope,part,extra){
   var col=partCollapsed(scope,part);
   return '<button class="'+cls+'" data-part-toggle="'+scope+'" data-part="'+esc(part)+'" type="button" aria-expanded="'+(col?"false":"true")+'">'
     +'<span class="chev" aria-hidden="true">'+(col?"▸":"▾")+'</span><span>'+esc(part)+'</span>'+(extra||"")+'</button>';
 }
-var collapsedYears={};
-function yearCollapsed(scope,c){return !!collapsedYears[scope+"|"+c.part+"|"+c.year]}
+var expandedYears={};
+function yearCollapsed(scope,c){return !expandedYears[scope+"|"+c.part+"|"+c.year]}
 function yearToggleHTML(cls,scope,c,extra){
   var col=yearCollapsed(scope,c);
   return '<button class="'+cls+' year-h" data-year-toggle="'+scope+'" data-part="'+esc(c.part)+'" data-year="'+esc(c.year)+'" type="button" aria-expanded="'+(col?"false":"true")+'">'
@@ -743,9 +744,9 @@ function renderCatList(){
 }
 $("#cat-list").addEventListener("click",function(e){
   var yt=e.target.closest("[data-year-toggle]");
-  if(yt){var yk="nav|"+yt.getAttribute("data-part")+"|"+yt.getAttribute("data-year");collapsedYears[yk]=!collapsedYears[yk];renderCatList();return}
+  if(yt){var yk="nav|"+yt.getAttribute("data-part")+"|"+yt.getAttribute("data-year");expandedYears[yk]=!expandedYears[yk];renderCatList();return}
   var pt=e.target.closest("[data-part-toggle]");
-  if(pt){var k="nav|"+pt.getAttribute("data-part");collapsedParts[k]=!collapsedParts[k];renderCatList();return}
+  if(pt){var k="nav|"+pt.getAttribute("data-part");expandedParts[k]=!expandedParts[k];renderCatList();return}
   var b=e.target.closest("[data-cat]");if(!b)return;
   startCategory(b.getAttribute("data-cat"));
 });
@@ -868,7 +869,7 @@ $("#view").addEventListener("click",function(e){
   var yt=e.target.closest("[data-year-toggle]");
   if(yt){
     var yscope=yt.getAttribute("data-year-toggle"),yk=yscope+"|"+yt.getAttribute("data-part")+"|"+yt.getAttribute("data-year");
-    collapsedYears[yk]=!collapsedYears[yk];
+    expandedYears[yk]=!expandedYears[yk];
     if(yscope==="home")renderHome();
     else if(yscope==="wrong")renderWrong();
     else if(yscope==="fav")renderFav();
@@ -877,7 +878,7 @@ $("#view").addEventListener("click",function(e){
   var pt=e.target.closest("[data-part-toggle]");
   if(pt){
     var scope=pt.getAttribute("data-part-toggle"),k=scope+"|"+pt.getAttribute("data-part");
-    collapsedParts[k]=!collapsedParts[k];
+    expandedParts[k]=!expandedParts[k];
     if(scope==="home")renderHome();
     else if(scope==="wrong")renderWrong();
     else if(scope==="fav")renderFav();
@@ -886,7 +887,7 @@ $("#view").addEventListener("click",function(e){
   var gt=e.target.closest("[data-group-toggle]");
   if(gt){
     var gscope=gt.getAttribute("data-group-toggle"),gk=gscope+"|"+gt.getAttribute("data-cat");
-    collapsedGroups[gk]=!collapsedGroups[gk];
+    expandedGroups[gk]=!expandedGroups[gk];
     if(gscope==="wrong")renderWrong();else if(gscope==="fav")renderFav();
     return;
   }
@@ -1564,8 +1565,8 @@ function qrowHTML(q,mode){
   return '<div class="qrow"><div class="main"><div class="stem-p en">'+esc(stem)+'</div>'
     +'<div class="meta">'+meta+'</div></div><div class="acts">'+acts+'</div></div>';
 }
-var collapsedGroups={}; /* 错题集/收藏里章节目录的收缩状态（按页面独立记） */
-function groupCollapsed(scope,cid){return !!collapsedGroups[scope+"|"+cid]}
+var expandedGroups={}; /* 错题集/收藏里章节目录的展开状态（默认收缩，按页面独立记） */
+function groupCollapsed(scope,cid){return !expandedGroups[scope+"|"+cid]}
 function groupedHTML(list,mode,groupTitle){
   var html="",lastPart=null,lastYear=null;
   CATS.forEach(function(c){
