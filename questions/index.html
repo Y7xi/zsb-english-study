@@ -635,6 +635,9 @@ function peek(id){return store.rec[id]||null}
 var DAY=86400000;
 function todayEnd(){var d=new Date();d.setHours(23,59,59,999);return d.getTime()}
 function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+/* 错题复习间隔：答错/点「不会」→清零，明天复习；连对1次→3天后；连对2次→7天后；
+   连对3次→攻克移出。连对只按天算，同一天答对多次只计1次。 */
+function dayStartPlus(days){var d=new Date();d.setHours(0,0,0,0);return d.getTime()+days*DAY}
 /* 今日到期：到期且今天还没在「今日到期」里练过 —— 每道题今天只练一次 */
 function dueEligible(r){return !!(r&&r.wrong&&r.next<=todayEnd()&&r.dueDay!==todayKey())}
 function dueIds(){return QS.filter(function(q){return dueEligible(peek(q.id))}).map(function(q){return q.id})}
@@ -1290,15 +1293,17 @@ function resultHTML(q,ansState){
   var html="";
   if(ansState.review){
     html+='<div class="result ok"><b>复习模式</b> · 这道题做过 '+(r?r.a:0)+' 次'
-      +(r&&r.wrong?' · 还在错题集里（连对 '+r.streak+'/3），去错题集点「重练」才会重新作答计数':"")
+      +(r&&r.wrong?' · 还在错题集里（连对 '+r.streak+'/3，'+fmtNext(r)+'），去错题集点「重练」才会重新作答计数':"")
       +'<div class="ans-line">正确答案：<span class="en">'+esc(answerText(q))+'</span></div></div>';
   }else if(ansState.ok){
     html+='<div class="result ok"><b>答对了</b>';
-    if(r&&r.wrong)html+=' · 错题连对 '+r.streak+'/3，再对 '+(3-r.streak)+' 次就攻克';
+    if(r&&r.wrong)html+=' · 错题连对 '+r.streak+'/3，再对 '+(3-r.streak)+' 次就攻克 · '+fmtNext(r)
+      +(r.wrongDay===todayKey()?'（今天刚答错，当天答对不计连对）':"");
     else if(ansState.justMastered)html+=' · 连对 3 次，这道错题已攻克并移出错题集';
     html+='<div class="ans-line">正确答案：<span class="en">'+esc(answerText(q))+'</span></div></div>';
   }else{
     html+='<div class="result bad"><b>'+(ansState.gaveUp?"先看答案，记住它":"答错了，已加入错题集")+'</b>'
+      +(r&&r.wrong?' · 连对清零，'+fmtNext(r):"")
       +'<div class="ans-line">正确答案：<span class="en">'+esc(answerText(q))+'</span></div></div>';
   }
   html+='<div class="explain lookup-area">';
@@ -1332,7 +1337,7 @@ function renderFinished(){
     +'<p>'+esc(session.title)+'：共 '+total+' 题，答了 '+answered.length+' 题，答对 '+okN+' 题'
     +(answered.length?'，正确率 '+Math.round(okN/answered.length*100)+'%':"")+'。</p>'
     +'<p>错题集中现有 '+s.wrong+' 道'+(s.due?'，今日待复习 '+s.due+' 道':"")+'。</p>'
-    +(session.mode==="due"?'<p>今日到期错题今天只练一次，做过的不会重置；答错的明天会再到期。</p>':"")
+    +(session.mode==="due"?'<p>今日到期错题今天只练一次，做过的不会重置；答错的明天再复习，答对的按连对进度 3 天后、7 天后复习，连对 3 次攻克。</p>':"")
     +'<div class="quick">';
   if(wrongIds.length&&session.mode!=="due")html+='<button class="btn primary" data-pact="retry-wrong" type="button">立刻重练本组错题（'+wrongIds.length+'）</button>';
   if(session.mode!=="due")html+='<button class="btn" data-pact="restart" type="button">再练一遍本组</button>';
@@ -1351,14 +1356,17 @@ function recordAnswer(q,ok,gaveUp){
   var justMastered=false;
   if(ok){
     r.c++;
-    if(r.wrong){
-      r.streak++;
+    /* 连对只按天算：同一天答对多次只计1次（streakDay 记上次计连对的日期），
+       同日重复答对不改下次复习日；今天刚答错/点「不会」的题当天再答对靠的是
+       短期记忆，也不计连对、不推迟明天的复习。 */
+    if(r.wrong&&r.streakDay!==todayKey()&&r.wrongDay!==todayKey()){
+      r.streak=(r.streak||0)+1;r.streakDay=todayKey();
       if(r.streak>=3){r.wrong=false;r.mastered=true;r.streak=0;r.next=0;justMastered=true}
-      else r.next=Date.now()+[0,1,3][r.streak]*DAY;
+      else r.next=dayStartPlus([0,3,7][r.streak]); /* 连对1次→3天后，2次→7天后 */
     }
   }else{
-    r.w++;r.wrong=true;r.mastered=false;r.streak=0;
-    r.next=inDue?todayEnd()+1:Date.now(); /* 到期复习答错：明天再到期，今天不重复练 */
+    r.w++;r.wrong=true;r.mastered=false;r.streak=0;r.wrongDay=todayKey();
+    r.next=dayStartPlus(1); /* 答错/不会：连对清零，明天复习，当天不再到期 */
   }
   saveNow();refreshChrome();
   return justMastered;
@@ -1478,11 +1486,11 @@ function practiceClick(e){
     toast(r.fav?"已收藏":"已取消收藏");
   }
   else if(act==="addwrong"&&q){
-    var r2=rec(q.id);r2.wrong=true;r2.mastered=false;r2.streak=0;r2.next=Date.now();save();refreshChrome();renderPractice();
-    toast("已加入错题集");
+    var r2=rec(q.id);r2.wrong=true;r2.mastered=false;r2.streak=0;r2.wrongDay=todayKey();r2.next=dayStartPlus(1);save();refreshChrome();renderPractice();
+    toast("已加入错题集，明天复习");
   }
   else if(act==="unwrong"&&q){
-    var r3=rec(q.id);r3.wrong=false;r3.streak=0;save();refreshChrome();renderPractice();
+    var r3=rec(q.id);r3.wrong=false;r3.streak=0;r3.next=0;save();refreshChrome();renderPractice();
     toast("已移出错题集");
   }
   else if(act==="speak"&&q)speak(filledSentence(q),true);
@@ -1546,10 +1554,10 @@ document.addEventListener("keydown",function(e){
 /* ================= lists: wrong / fav / search ================= */
 function fmtNext(r){
   if(!r.wrong)return "";
-  if(r.dueDay===todayKey())return "今日已复习 · 明天再练";
-  if(r.next<=todayEnd())return "今日待复习";
-  var d=new Date(r.next);
-  return "下次复习 "+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  if(!r.next||r.next<=todayEnd())return r.dueDay===todayKey()?"今日已复习":"今日待复习";
+  var d=new Date(r.next),t=new Date();t.setHours(0,0,0,0);
+  var days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t)/DAY);
+  return (days<=1?"明天复习":days+" 天后复习")+"（"+(d.getMonth()+1)+"月"+d.getDate()+"日）";
 }
 function qrowHTML(q,mode){
   var r=peek(q.id)||{a:0,c:0,w:0,fav:false,wrong:false,streak:0};
@@ -1597,7 +1605,7 @@ function groupedHTML(list,mode,groupTitle){
 function renderWrong(){
   var list=QS.filter(function(q){var r=peek(q.id);return r&&r.wrong});
   var s=stats();
-  var html='<div class="hero"><h1>错题集</h1><p>答错或点「不会」的题会自动进来，按章节整理。连对 3 次自动攻克移出，也可以手动移除。</p></div>';
+  var html='<div class="hero"><h1>错题集</h1><p>答错或点「不会」的题会自动进来，按章节整理。复习安排：答错明天复习，连对 1 次 3 天后、2 次 7 天后、3 次攻克移出（同一天答对多次只算 1 次），也可以手动移除。</p></div>';
   if(!list.length){
     html+='<div class="empty"><div class="big">错题集是空的</div><p>去做几道题，答错的会自动收进来重点复习。</p>'
       +'<div class="quick" style="justify-content:center;margin-top:16px"><button class="btn primary" data-act="random" type="button">随机刷题</button></div></div>';
@@ -1605,7 +1613,7 @@ function renderWrong(){
     html+='<div class="quick"><button class="btn primary" data-lact="practice-all-wrong" type="button">重练全部错题（'+list.length+'）</button>'
       +'<button class="btn" data-lact="practice-due" type="button"'+(s.due?"":" disabled")+'>只练今日到期（'+s.due+'）</button>'
       +'<button class="btn" data-lact="shuffle-wrong" type="button">打乱重练</button></div>';
-    if(s.dueDone)html+='<p style="color:var(--ink3);font-size:14px;margin:0 0 4px">今日到期已练 '+s.dueDone+' 道，今天不再重复出现，明天再到期。</p>';
+    if(s.dueDone)html+='<p style="color:var(--ink3);font-size:14px;margin:0 0 4px">今日到期已练 '+s.dueDone+' 道，今天不再重复出现，下次复习按连对进度安排。</p>';
     html+=groupedHTML(list,"wrong");
   }
   $("#view").innerHTML=html;
@@ -1676,7 +1684,7 @@ function listClick(e){
     toast(r.fav?"已收藏":"已取消收藏");
   }
   else if(act==="unwrong"&&id){
-    var r2=rec(id);r2.wrong=false;r2.streak=0;save();refreshChrome();renderWrong();
+    var r2=rec(id);r2.wrong=false;r2.streak=0;r2.next=0;save();refreshChrome();renderWrong();
     toast("已移出错题集");
   }
   else if(act==="practice"&&id){
