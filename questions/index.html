@@ -56,7 +56,7 @@ a{color:var(--accent-ink)}
 
 /* ---------- top bar ---------- */
 #topbar{position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:6px;padding:8px 14px;min-height:56px}
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:4px;padding:8px 14px;min-height:56px}
 #menu-btn{display:none;width:42px;height:42px;border-radius:10px;font-size:15px;font-weight:600;color:var(--accent-ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tab{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink2)}
@@ -68,7 +68,31 @@ a{color:var(--accent-ink)}
 .tab.on .n.gold{background:var(--accent-badge);color:var(--on-accent)}
 #topbar .sp{flex:1}
 .top-stat{font-size:13.5px;color:var(--ink3);white-space:nowrap}
-@media(max-width:760px){.top-stat{display:none}}
+.top-actions{display:flex;gap:6px;align-items:center;margin-left:auto}
+.top-act{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  font-size:14.5px;font-weight:650;color:var(--ink2);background:var(--panel);white-space:nowrap}
+.top-act:hover{background:var(--panel2);color:var(--ink)}
+.top-act[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.top-panel{position:absolute;top:calc(100% + 8px);right:12px;width:min(330px,calc(100vw - 24px));
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:14px 16px 16px;display:none;z-index:90}
+.top-panel.open{display:block}
+.top-panel .side-h{margin-top:0}
+.top-panel .side-btn{border:1px solid var(--line);margin-top:8px;background:var(--panel)}
+.top-panel .side-btn:hover{border-color:var(--accent);color:var(--ink);background:var(--panel2)}
+.top-panel #reset-btn{color:var(--red)}
+.top-panel #reset-btn:hover{border-color:var(--red);color:var(--red)}
+.top-panel .side-note{margin:12px 0 0}
+@media(max-width:760px){
+  .top-stat{display:none}
+  .top-act{min-height:36px;padding:4px 11px;font-size:14px}
+  .top-panel{right:10px}
+  /* 手机端两行：目录 + 右上角设置/记录备份，导航标签单独一行 */
+  #menu-btn{order:1}
+  #topbar .sp{order:2}
+  .top-actions{order:3}
+  .tabs{order:4;flex-basis:100%}
+}
 
 /* ---------- layout ---------- */
 .layout{display:flex;align-items:stretch}
@@ -402,6 +426,26 @@ mark.locate{background:#fde68a;color:#111;border-radius:3px;padding:0 2px}
   </nav>
   <div class="sp"></div>
   <div class="top-stat" id="top-stat"></div>
+  <div class="top-actions">
+    <button class="top-act" id="settings-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settings-panel">设置</button>
+    <button class="top-act" id="backup-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="backup-panel">记录备份</button>
+  </div>
+  <div class="top-panel" id="settings-panel" role="dialog" aria-label="设置">
+    <div class="side-h">设置</div>
+    <div class="set-row"><span class="lab">点词自动朗读</span><button class="switch" id="auto-read-switch" type="button" role="switch" aria-checked="true" aria-label="点词自动朗读"></button></div>
+    <div class="set-row"><span class="lab">字号</span>
+      <div class="stepper"><button id="fs-dec" type="button" aria-label="减小字号">−</button><span class="v" id="fs-val">17</span><button id="fs-inc" type="button" aria-label="增大字号">+</button></div>
+    </div>
+    <div class="set-row"><span class="lab">深色模式</span><button class="switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="深色模式"></button></div>
+  </div>
+  <div class="top-panel" id="backup-panel" role="dialog" aria-label="记录备份">
+    <div class="side-h">记录备份</div>
+    <button class="side-btn" id="export-btn" type="button">导出错题与收藏记录</button>
+    <button class="side-btn" id="import-btn" type="button">导入记录（换设备/恢复）</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <button class="side-btn" id="reset-btn" type="button">清空全部答题记录</button>
+    <p class="side-note">错题、收藏和答题记录保存在本机浏览器里，新增题目后也不会丢。换手机或清浏览器数据前，先导出备份。点「导入记录」先选「新增导入（合并）/ 覆盖导入」，再选备份文件；合并不会冲掉本机已有记录。</p>
+  </div>
 </header>
 <div class="layout">
   <aside id="sidebar">
@@ -409,18 +453,6 @@ mark.locate{background:#fde68a;color:#111;border-radius:3px;padding:0 2px}
     <div class="dict-search"><input id="dict-input" type="search" placeholder="输入单词或句子，回车查询" autocomplete="off"></div>
     <div class="side-h">章节目录</div>
     <div id="cat-list"></div>
-    <div class="side-h">设置</div>
-    <div class="set-row"><span class="lab">点词自动朗读</span><button class="switch" id="auto-read-switch" type="button" role="switch" aria-checked="true" aria-label="点词自动朗读"></button></div>
-    <div class="set-row"><span class="lab">字号</span>
-      <div class="stepper"><button id="fs-dec" type="button" aria-label="减小字号">−</button><span class="v" id="fs-val">17</span><button id="fs-inc" type="button" aria-label="增大字号">+</button></div>
-    </div>
-    <div class="set-row"><span class="lab">深色模式</span><button class="switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="深色模式"></button></div>
-    <div class="side-h">记录备份</div>
-    <button class="side-btn" id="export-btn" type="button">导出错题与收藏记录</button>
-    <button class="side-btn" id="import-btn" type="button">导入记录（换设备/恢复）</button>
-    <input type="file" id="import-file" accept="application/json,.json" hidden>
-    <button class="side-btn" id="reset-btn" type="button">清空全部答题记录</button>
-    <p class="side-note">错题、收藏和答题记录保存在本机浏览器里，新增题目后也不会丢。换手机或清浏览器数据前，先导出备份；导入时可选「新增导入（合并）」，不冲掉本机已有记录。</p>
   </aside>
   <div id="scrim"></div>
   <main><div class="wrap" id="view"></div></main>
@@ -712,6 +744,25 @@ $("#tabs").addEventListener("click",function(e){
 });
 $("#menu-btn").addEventListener("click",function(){document.body.classList.toggle("drawer-open")});
 $("#scrim").addEventListener("click",function(){document.body.classList.remove("drawer-open")});
+/* 右上角「设置」「记录备份」下拉面板：点按钮开关，点空白处/Esc 关闭，同一时间只开一个 */
+var topPanels=[["#settings-btn","#settings-panel"],["#backup-btn","#backup-panel"]];
+function closeTopPanels(){
+  topPanels.forEach(function(p){$(p[1]).classList.remove("open");$(p[0]).setAttribute("aria-expanded","false")});
+}
+topPanels.forEach(function(p){
+  $(p[0]).addEventListener("click",function(){
+    var panel=$(p[1]),willOpen=!panel.classList.contains("open");
+    closeTopPanels();
+    if(willOpen){panel.classList.add("open");this.setAttribute("aria-expanded","true")}
+  });
+});
+document.addEventListener("click",function(e){
+  if(!e.target.closest("#settings-panel,#backup-panel,#settings-btn,#backup-btn"))closeTopPanels();
+});
+/* 点导出/导入/清空后收起面板，让下载、选文件和确认弹窗直接接上 */
+["#export-btn","#import-btn","#reset-btn"].forEach(function(s){
+  $(s).addEventListener("click",closeTopPanels);
+});
 
 function refreshChrome(){
   var s=stats();
@@ -873,7 +924,7 @@ function renderHome(){
       +'</button>';
   });
   html+='</div>';
-  html+='<p class="foot-note">按原练习题的顺序做，答完立刻看解析；答错自动进错题集，连对 3 次自动移出。点题干里的单词查意思，划选句子看翻译。记录保存在本机浏览器，左侧可导出备份。</p>';
+  html+='<p class="foot-note">按原练习题的顺序做，答完立刻看解析；答错自动进错题集，连对 3 次自动移出。点题干里的单词查意思，划选句子看翻译。记录保存在本机浏览器，右上角「记录备份」可导出备份。</p>';
   $("#view").innerHTML=html;
 }
 $("#view").addEventListener("click",function(e){
@@ -1534,7 +1585,7 @@ document.addEventListener("input",function(e){
   }
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){hidePop();document.body.classList.remove("drawer-open");return}
+  if(e.key==="Escape"){hidePop();closeTopPanels();document.body.classList.remove("drawer-open");return}
   var tag=(e.target&&e.target.tagName)||"";
   if(view!=="practice"||!session||session.finished)return;
   var q=curQ();if(!q)return;
@@ -1817,30 +1868,40 @@ function mergeImportedPos(localPos,importedPos){
   }
   return merged;
 }
-$("#import-btn").addEventListener("click",function(){$("#import-file").click()});
+/* 导入先选方式、再选文件：选定方式后才打开文件选择器；
+   合并选完文件直接执行，覆盖选完文件再二次确认；任一步取消都不动记录 */
+var pendingImportMode=null;
+$("#import-btn").addEventListener("click",function(){
+  confirmModal("导入记录",
+    "先选一种导入方式，选好后再选备份文件：\n\n"+
+    "新增导入（合并）：别的设备做的记录补进来，本机已有的不冲掉；同一道题以最近一次答题的状态为准，收藏两边都保留。\n\n"+
+    "覆盖导入：整份替换本机记录，当前浏览器里的错题、收藏和答题记录会被清掉，只剩文件里的。",
+    "新增导入（合并）",function(){pendingImportMode="merge";$("#import-file").click()},
+    "覆盖导入",function(){pendingImportMode="overwrite";$("#import-file").click()});
+});
 $("#import-file").addEventListener("change",function(){
   var f=this.files&&this.files[0];this.value="";
-  if(!f)return;
+  var mode=pendingImportMode;pendingImportMode=null;
+  if(!f||!mode)return;
   var reader=new FileReader();
   reader.onload=function(){
     try{
       var p=JSON.parse(reader.result);
       if(!p||!p.rec||typeof p.rec!=="object"||Array.isArray(p.rec))throw new Error("bad");
       var n=Object.keys(p.rec).length;
-      confirmModal("导入记录",
-        "文件里有 "+n+" 道题的记录，选一种导入方式：\n\n"+
-        "新增导入（合并）：别的设备做的记录补进来，本机已有的不冲掉；同一道题以最近一次答题的状态为准，收藏两边都保留。\n\n"+
-        "覆盖导入：整份替换本机记录，当前浏览器里的错题、收藏和答题记录会被清掉，只剩文件里的。",
-        "新增导入（合并）",function(){
-          var r=mergeImportedRecords(store.rec,p.rec);
-          store.rec=r.rec;store.pos=mergeImportedPos(store.pos,p.pos);
-          store.last=null;session=null;saveNow();refreshChrome();setView(view);
-          toast("已合并导入：新增 "+r.added+" 道，更新 "+r.updated+" 道");
-        },
-        "覆盖导入",function(){
-          store.rec=p.rec;if(p.pos)store.pos=p.pos;store.last=null;session=null;saveNow();refreshChrome();setView(view);
-          toast("记录已导入");
-        });
+      if(mode==="merge"){
+        var r=mergeImportedRecords(store.rec,p.rec);
+        store.rec=r.rec;store.pos=mergeImportedPos(store.pos,p.pos);
+        store.last=null;session=null;saveNow();refreshChrome();setView(view);
+        toast("已合并导入：新增 "+r.added+" 道，更新 "+r.updated+" 道");
+      }else{
+        confirmModal("覆盖导入确认",
+          "文件里有 "+n+" 道题的记录。覆盖导入会整份替换本机记录，当前浏览器里的错题、收藏和答题记录会被清掉，只剩文件里的。确定覆盖吗？",
+          "确定覆盖",function(){
+            store.rec=p.rec;if(p.pos)store.pos=p.pos;store.last=null;session=null;saveNow();refreshChrome();setView(view);
+            toast("记录已导入");
+          });
+      }
     }catch(e){toast("这个文件不是有效的记录备份")}
   };
   reader.readAsText(f);
