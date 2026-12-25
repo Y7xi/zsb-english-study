@@ -607,6 +607,11 @@ var CATS=[
   {id: "exam2025write", "title": "2025年真题 · 写作", "short": "写作", "src": "应用文 · 福利院儿童参观通知 1 篇", "part": "第五部分 · 英语历年真题", "year": "2025年真题"}
 ];
 var catById={};CATS.forEach(function(c){catById[c.id]=c});
+/* 顺序状态不写进标题（打乱/恢复看按钮），旧记录里带「（打乱）」的标题显示时去掉，
+   免得恢复顺序后标题还写着打乱。章节名保持原样，只显示章节本身。 */
+function cleanSessionTitle(title){
+  return String(title||"").replace(/（打乱）$/,"");
+}
 var chCount={};
 var VOCAB=DATA.qs.map(function(q){return q.vocab||""});
 var QS=DATA.qs.map(function(q,i){
@@ -732,7 +737,7 @@ $("#modal-scrim").addEventListener("click",function(e){if(e.target===this){this.
 
 /* ================= view routing ================= */
 var view="home";
-var session=null; /* {title,queue:[ids],idx,answers:{id:{sel,ok,gaveUp,inputs}},mode,cat} */
+var session=null; /* {title,queue,origQueue（原始章节顺序）,shuffled,idx,answers,mode,cat} */
 function setView(v){
   view=v;
   $$("#tabs .tab").forEach(function(t){t.classList.toggle("on",t.getAttribute("data-view")===v)});
@@ -831,13 +836,23 @@ function startCategory(cid){
 function persistSession(){
   if(!session)return;
   store.last={title:session.title,mode:session.mode,cat:session.cat,idx:session.idx,
-    queue:session.queue.slice(),answers:session.answers,fresh:session.fresh,
+    queue:session.queue.slice(),origQueue:(session.origQueue||session.queue).slice(),
+    shuffled:!!session.shuffled,answers:session.answers,fresh:session.fresh,
     finished:!!session.finished,date:session.date||null};
+}
+function sameOrder(a,b){
+  if(!a||!b||a.length!==b.length)return false;
+  for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
 }
 function startSession(title,queue,idx,mode,cat,fresh,restore){
   queue=(queue||[]).filter(function(id){return qById[id]});
-  /* 新开的今日到期只收还没练过的到期题；恢复本组（restore）保留已答的题和状态 */
-  if(mode==="due"&&!restore)queue=queue.filter(function(id){return dueEligible(peek(id))});
+  /* resumed=继续本组（继续上次/今日到期恢复/打乱与恢复顺序切换）：保留已答状态，
+     今日到期不重新过滤、听力播放次数不清零。
+     只带 origQueue 的 restore 是新开一组但预先打乱（打乱重练/随机刷题），不算 resumed。 */
+  var resumed=!!(restore&&restore.resumed);
+  /* 新开的今日到期只收还没练过的到期题；恢复本组保留已答的题和状态 */
+  if(mode==="due"&&!resumed)queue=queue.filter(function(id){return dueEligible(peek(id))});
   if(!queue.length){
     toast(mode==="due"?"今日到期错题今天已经练完了，明天再来":"这里还没有题目");return;
   }
@@ -845,12 +860,28 @@ function startSession(title,queue,idx,mode,cat,fresh,restore){
      题号面板也回到初始状态，只标本组答对/答错。
      其余入口（目录、收藏、搜索…）打开已做过的题直接进复习模式看答案解析，题号显示历史状态。 */
   if(fresh===undefined||fresh===null)fresh=(mode==="wrong"||mode==="due");
-  if(fresh&&!restore&&(mode==="wrong"||mode==="due"))listenCount={};
+  if(fresh&&!resumed&&(mode==="wrong"||mode==="due"))listenCount={};
   var answers={};
   if(restore&&restore.answers){
     try{answers=JSON.parse(JSON.stringify(restore.answers))}catch(e){answers={}}
   }
-  session={title:title,queue:queue.slice(),idx:Math.max(0,Math.min(idx||0,queue.length-1)),
+  /* 原始顺序单独保存，打乱只改 queue，点「恢复顺序」随时能回到章节/题号顺序。
+     旧记录没有 origQueue 时按题目在题库中的原始位置（部分→章节→题号）推导，
+     这样以前打乱后存下的进度也能直接恢复。 */
+  var orig=null;
+  if(restore&&restore.origQueue&&restore.origQueue.length){
+    var inQ={},inO={};
+    queue.forEach(function(id){inQ[id]=1});
+    orig=restore.origQueue.filter(function(id){return inQ[id]});
+    orig.forEach(function(id){inO[id]=1});
+    queue.forEach(function(id){if(!inO[id])orig.push(id)}); /* 新追加的题接在原序末尾 */
+    if(orig.length!==queue.length)orig=null;
+  }
+  if(!orig)orig=queue.slice().sort(function(a,b){return qById[a].idx-qById[b].idx});
+  var shuffled=(restore&&typeof restore.shuffled==="boolean")
+    ?restore.shuffled:!sameOrder(queue,orig);
+  session={title:cleanSessionTitle(title),queue:queue.slice(),origQueue:orig,shuffled:shuffled,
+    idx:Math.max(0,Math.min(idx||0,queue.length-1)),
     answers:answers,mode:mode,cat:cat||null,
     finished:!!(restore&&restore.finished),fresh:!!fresh,
     date:(restore&&restore.date)||(mode==="due"?todayKey():null)};
@@ -869,12 +900,14 @@ function startDue(){
     if(extra.length){
       queue=queue.concat(extra);
       startSession("今日到期错题",queue,allDone?queue.length-extra.length:(L.idx||0),
-        "due",null,true,{answers:answers,finished:false,date:todayKey()});
+        "due",null,true,{answers:answers,finished:false,date:todayKey(),resumed:true,
+          origQueue:L.origQueue,shuffled:L.shuffled});
       return;
     }
     if(!allDone&&!L.finished){
       startSession(L.title||"今日到期错题",queue,L.idx||0,"due",null,true,
-        {answers:answers,finished:false,date:todayKey()});
+        {answers:answers,finished:false,date:todayKey(),resumed:true,
+          origQueue:L.origQueue,shuffled:L.shuffled});
       return;
     }
     toast("今日到期错题今天已经练完了，明天再来");
@@ -897,7 +930,7 @@ function renderHome(){
     +'</p>';
   html+='<div class="quick">';
   if(last&&last.queue&&last.queue.length)
-    html+='<button class="btn primary" data-act="continue" type="button">继续上次：'+esc(last.title)+'</button>';
+    html+='<button class="btn primary" data-act="continue" type="button">继续上次：'+esc(cleanSessionTitle(last.title))+'</button>';
   html+='<button class="btn'+(last?"":" primary")+'" data-act="random" type="button">随机刷题</button>'
     +'<button class="btn" data-act="due" type="button"'+(s.due?"":" disabled")+'>复习今日到期错题'+(s.due?"（"+s.due+"）":"")+'</button>'
     +'<button class="btn" data-act="wrong" type="button"'+(s.wrong?"":" disabled")+'>只刷错题'+(s.wrong?"（"+s.wrong+"）":"")+'</button>'
@@ -972,9 +1005,14 @@ $("#view").addEventListener("click",function(e){
       var L=store.last;
       if(L.mode==="due"&&L.date!==todayKey())startDue(); /* 跨天了：按今天的到期题重开 */
       else startSession(L.title,L.queue,L.idx||0,L.mode,L.cat,L.fresh,
-        {answers:L.answers||{},finished:L.finished,date:L.date});
+        {answers:L.answers||{},finished:L.finished,date:L.date,resumed:true,
+          origQueue:L.origQueue,shuffled:L.shuffled});
     }
-    else if(a==="random")startSession("随机刷题",shuffle(QS.map(function(q){return q.id})),0,"random",null);
+    else if(a==="random"){
+      var allIds=QS.map(function(q){return q.id});
+      startSession("随机刷题",shuffle(allIds),0,"random",null,null,
+        {origQueue:allIds,shuffled:true});
+    }
     else if(a==="due")startDue();
     else if(a==="wrong"){
       var wids=QS.filter(function(q){var r=peek(q.id);return r&&r.wrong}).map(function(q){return q.id});
@@ -1275,11 +1313,14 @@ function renderPractice(){
   var okN=Object.keys(session.answers).filter(function(k){return session.answers[k].ok}).length;
   var html='<div class="practice-layout'+(q.passage?" reading-layout":"")+'">'+(q.passage?passageHTML(q,ansState):"")+'<div class="practice-main">'
     +'<div class="q-head"><span class="q-title">'+esc(session.title)+'</span>'
-    +'<span class="q-pos">第 '+(session.idx+1)+' / '+total+' 题'+(doneN?' · 本组已答 '+doneN+'，对 '+okN:"")+'</span>'
+    +'<span class="q-pos">第 '+(session.idx+1)+' / '+total+' 题'+(doneN?' · 本组已答 '+doneN+'，对 '+okN:"")+(session.shuffled?' · 已打乱顺序':"")+'</span>'
     +'<span class="sp"></span>'
     +'<button class="mini-btn qnav-toggle" data-pact="qnav" type="button" aria-expanded="'+(qnavOpen?"true":"false")+'">题号</button>'
     +(session.mode==="due"?"":'<button class="mini-btn" data-pact="restart" type="button">重练本组</button>')
-    +'<button class="mini-btn" data-pact="shuffle" type="button">打乱顺序</button></div>';
+    +(session.shuffled
+      ?'<button class="mini-btn" data-pact="unshuffle" type="button">恢复顺序</button>'
+      :'<button class="mini-btn" data-pact="shuffle" type="button">打乱顺序</button>')
+    +'</div>';
   html+='<div class="pbar"><i style="width:'+Math.round((session.idx+1)/total*100)+'%"></i></div>';
   html+='<div class="qcard">';
   html+='<div class="q-meta"><span class="chip">'+esc(catById[q.cat].title)+' · 本章第 '+q.chNo+' 题</span>';
@@ -1576,11 +1617,25 @@ function practiceClick(e){
     startSession(session.title,session.queue,0,session.mode,session.cat,true);
   }
   else if(act==="shuffle"){
-    /* 只换顺序，不清进度：做过的题保持答对/答错状态，跳到第一道未答的 */
-    var nq=shuffle(session.queue);
+    /* 只换顺序，不清进度：做过的题保持答对/答错状态，跳到第一道未答的；
+       原始顺序留在 origQueue，按钮随即变成「恢复顺序」 */
+    var nq=shuffle(session.queue),tries=0;
+    while(nq.length>1&&sameOrder(nq,session.queue)&&tries<8){nq=shuffle(session.queue);tries++}
     var firstTodo=nq.findIndex(function(id){return !session.answers[id]});
     startSession(session.title,nq,firstTodo>=0?firstTodo:0,session.mode,session.cat,
-      session.fresh,{answers:session.answers,finished:false,date:session.date});
+      session.fresh,{answers:session.answers,finished:false,date:session.date,resumed:true,
+        origQueue:session.origQueue,shuffled:true});
+    toast("已打乱顺序，点「恢复顺序」可回到原顺序");
+  }
+  else if(act==="unshuffle"){
+    /* 回到原来的章节/题号顺序，已答状态保留，并停留在当前这道题 */
+    var curId=session.queue[session.idx];
+    var oq=(session.origQueue||session.queue).slice();
+    var pos=oq.indexOf(curId);
+    startSession(session.title,oq,pos>=0?pos:0,session.mode,session.cat,
+      session.fresh,{answers:session.answers,finished:false,date:session.date,resumed:true,
+        origQueue:oq,shuffled:false});
+    toast("已恢复原来的章节顺序");
   }
   else if(act==="retry-wrong"){
     var ids=session.queue.filter(function(id){return session.answers[id]&&!session.answers[id].ok});
@@ -1781,7 +1836,10 @@ function listClick(e){
   else if(act==="practice-due")startDue();
   else if(act==="shuffle-wrong"){
     var w2=QS.filter(function(x){var rr=peek(x.id);return rr&&rr.wrong});
-    startSession("错题重练（打乱）",shuffle(w2.map(function(x){return x.id})),0,"wrong",null);
+    var wIds=w2.map(function(x){return x.id});
+    /* 预先打乱开局也保存原始顺序，进练习后点「恢复顺序」即可还原 */
+    startSession("错题重练",shuffle(wIds),0,"wrong",null,null,
+      {origQueue:wIds,shuffled:true});
   }
   else if(act==="practice-all-fav"){
     var f=QS.filter(function(x){var rr=peek(x.id);return rr&&rr.fav});
