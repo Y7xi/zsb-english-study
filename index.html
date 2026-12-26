@@ -560,29 +560,30 @@ details.sec-recap{margin:26px 0 10px;background:var(--panel);border:1.5px dashed
 .recap-tip b{color:var(--teal);margin-right:8px;white-space:nowrap}
 body.exam-only .sec-recap{border-color:var(--teal)}
 
-/* ---------- chapter recap framework （本章速记） ---------- */
+/* ---------- chapter key-points recap （本章速记：只记重点） ---------- */
 .summary .sum-tag{font-size:12px;opacity:.75;font-weight:400;margin-left:8px;letter-spacing:.05em}
-.sum-line{margin:0 0 16px;line-height:1.75;opacity:.95}
+.sum-line{margin:0 0 8px;line-height:1.75;opacity:.95}
 .sum-line b{color:#fbbf24;margin-right:10px;white-space:nowrap}
-.sum-rows{border-top:1px solid rgba(140,140,140,.4)}
-.sum-row{display:grid;grid-template-columns:205px 1fr;gap:2px 18px;padding:10px 6px;
-  border-bottom:1px solid rgba(140,140,140,.28);color:inherit;text-decoration:none;border-radius:6px}
-.sum-row:hover{background:rgba(140,140,140,.16)}
-.sum-sec{font-weight:700;line-height:1.55}
-.sum-sec .stars{margin-left:6px}
-.sum-core{line-height:1.65;opacity:.94}
-.sum-kw{grid-column:2;font-size:13.5px;color:#fbbf24;opacity:.92;line-height:1.6}
-.sum-traps{margin-top:16px}
-.sum-traps>b{color:#f87171}
-.sum-traps ul{margin:6px 0 0;padding-left:20px}
-.sum-traps li{margin:6px 0;opacity:.94;line-height:1.7}
+.sum-note{margin:0 0 6px;font-size:13.5px;line-height:1.7;opacity:.72}
+.sum-group{margin-top:18px}
+.sum-group-title{margin:0 0 4px;font-size:15px;font-weight:700;color:#fbbf24;letter-spacing:.04em}
+.sum-list{list-style:none;margin:0;padding:0;counter-reset:sumitem}
+.sum-list li{position:relative;padding:8px 0 8px 30px;border-bottom:1px solid rgba(140,140,140,.28);
+  line-height:1.75;opacity:.96;counter-increment:sumitem}
+.sum-list li:last-child{border-bottom:none}
+.sum-list li::before{content:counter(sumitem);position:absolute;left:0;top:11px;
+  width:20px;height:20px;border-radius:50%;background:rgba(251,191,36,.18);color:#fbbf24;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums}
+.sum-stars{color:#fbbf24;font-size:12.5px;letter-spacing:1px;margin-right:7px;white-space:nowrap}
+.sum-sep{opacity:.55;margin:0 7px}
 @media (max-width:1240px){
   details.sec-recap{padding:4px 16px 12px}
   .sec-recap summary{font-size:15.5px}
   .recap-list li{font-size:15px;padding-left:32px}
   .recap-tip{font-size:14.5px}
-  .sum-row{grid-template-columns:1fr;gap:1px;padding:10px 4px}
-  .sum-kw{grid-column:1}
+  .summary{padding:20px 18px}
+  .sum-list li{padding-left:28px}
   nav .chap-title{padding-right:48px}
   .toc-tools button{min-height:36px;padding:6px 14px}
 }
@@ -1115,7 +1116,7 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <h3>怎么看这页：讲义原文 + 考点提示</h3>
     <p><b>普通正文、白底表格和例句</b>是讲义原内容，规则和例句都没有改动。</p>
     <p><b>虚线框、标着「考点提示 · 新增」的卡片</b>是后来加的考试标注，不在原讲义里，专门帮你抓重点：<span class="chip chip-point">考点</span>为什么考、考什么 <span class="chip chip-method">考法</span>怎么出题，附自测小题 <span class="chip chip-trap">易错</span>最容易选错的对比 <span class="chip chip-tip">技巧</span>一句话记法。</p>
-    <p><b>每节末尾的「本节速记」</b>按正文顺序列全本节知识点，每条一句话说清，<span class="recap-star">★</span>是重点；<b>章末「本章速记」</b>是全章框架——先看它把握主干，再逐节看速记补细节。</p>
+    <p><b>每节末尾的「本节速记」</b>按正文顺序列全本节知识点，每条一句话说清，<span class="recap-star">★</span>是重点；<b>章末「本章速记」</b>只挑本章重要、可能会考的重点，按框架分组，考前快速把重点再记一遍。</p>
     <p>每节标题后的星级：<span class="stars">★★★</span>必考 <span class="stars">★★</span>常考 <span class="stars">★</span>了解，按讲义里的「重要 / 真题」标记和专升本常见考查规律判断。复习时可以打开「只看考点」，页面只剩每章清单、考点卡片、本节速记和本章速记；点词自动朗读开关在左侧目录（手机上点「目录」）里可以关。</p>
     <div class="row"><button type="button" class="exam-toggle-btn" aria-pressed="false">只看考点</button><span class="note">考前快速过一遍时用；再点一次恢复全部内容。</span></div>
   </div>
@@ -1649,22 +1650,33 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>名词先分类（可数/不可数决定一切）→ 数与量词 → 复数形式 → 所有格表所属 → 冠词 a/an、the、零冠词决定「泛指还是特指」。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s1-1"><span class="sum-sec">1.1 名词的分类<span class="stars">★★</span></span><span class="sum-core">专有/普通，可数（个体+集体）/不可数（物质+抽象）</span><span class="sum-kw">首字母大写；family is/are</span></a>
-      <a class="sum-row" href="#s1-2"><span class="sum-sec">1.2 数与量词<span class="stars">★★★</span></span><span class="sum-core">不可数不能加 a/an 和数词，靠量词量化</span><span class="sum-kw">a piece of advice；many/much</span></a>
-      <a class="sum-row" href="#s1-3"><span class="sum-sec">1.3 复数形式<span class="stars">★★</span></span><span class="sum-core">规则五条 + 例外 + 合成词变主体</span><span class="sum-kw">stomachs；heroes；roofs；sheep 同形</span></a>
-      <a class="sum-row" href="#s1-4"><span class="sum-sec">1.4 所有格<span class="stars">★★★</span></span><span class="sum-core">有生命 ’s，无生命 of；双重所有格表「其中之一」</span><span class="sum-kw">students'；the key to</span></a>
-      <a class="sum-row" href="#s1-5"><span class="sum-sec">1.5 a / an<span class="stars">★★★</span></span><span class="sum-core">看音不看字母；泛指、类指、每一、又一</span><span class="sum-kw">an hour；a university；a second</span></a>
-      <a class="sum-row" href="#s1-6"><span class="sum-sec">1.6 the<span class="stars">★★★</span></span><span class="sum-core">特指、序数词最高级、独一无二、the+adj. 一类人</span><span class="sum-kw">the first；the old；the Smiths</span></a>
-      <a class="sum-row" href="#s1-7"><span class="sum-sec">1.7 零冠词<span class="stars">★★</span></span><span class="sum-core">学科三餐球类不加；类指三种表达</span><span class="sum-kw">play basketball；go to school</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">先分可数不可数</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>不可数名词不能裸用</b><span class="sum-sep">—</span>没有复数、前面不能直接加 a/an 或数词，要靠量词数：<span class="en">a piece of advice</span> 一条建议、<span class="en">a piece of news</span>、<span class="en">a set of furniture</span>。抽象名词 <span class="en">advice / news / knowledge / happiness</span> 最爱考。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>many / much 分工</b><span class="sum-sep">—</span><span class="en">many</span> 配可数复数，<span class="en">much</span> 配不可数；只配不可数的还有 <span class="en">little / a little / a bit of / a great deal of</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>集体名词看整体还是成员</b><span class="sum-sep">—</span><span class="en">family / class / government</span> 看作整体谓语用单数，看作成员用复数：<span class="en">My family is a large one.</span> / <span class="en">My family are watching TV together.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>复数例外记牢</b><span class="sum-sep">—</span>ch 读 /k/ 只加 s：<span class="en">stomach–stomachs</span>；o 结尾加 es 只有「英雄爱吃西红柿和土豆」<span class="en">hero / tomato / potato</span>；<span class="en">roof–roofs</span> 直接加 s；<span class="en">sheep / deer / fish / Chinese</span> 单复数同形。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>many 配可数、much 配不可数；a number of 大量的 ≠ the number of ……的数量。</li>
-        <li>a + 序数词 = 又一（a second car），the + 序数词 = 第几（the second car）。</li>
-        <li>球类零冠词 play basketball，西洋乐器加 the：play the piano。</li>
-        <li>key / answer / solution 后接 to 不接 of；复合形容词 a three-day holiday 中间用单数。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">所有格</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>有生命 ’s，无生命 of</b><span class="sum-sep">—</span>词尾没 s 加 ’s（<span class="en">Tom's books</span>），词尾有 s 只加 ’（<span class="en">the students' dormitory</span>）；无生命用 of，从后往前译：<span class="en">the windows of the classroom</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>key / answer / solution + to</b><span class="sum-sep">—</span>这三个词后面接 to 不接 of：<span class="en">the key to the door</span>、<span class="en">the answer to the question</span>；<span class="en">the secret of success = the key to success</span>。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">冠词三兄弟</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>a / an 看音不看字母</b><span class="sum-sep">—</span>辅音音素开头用 a，元音音素开头用 an：<span class="en">an hour</span>、<span class="en">an honest boy</span>（h 不发音），但 <span class="en">a university</span>（u 读 /juː/）。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>a + 序数词 = 又一</b><span class="sum-sep">—</span><span class="en">a second car</span> 是又一辆车；<span class="en">the second car</span> 才是第二辆。序数词、最高级、独一无二前用 the：<span class="en">the first / the tallest / the sun</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>the + 形容词 = 一类人</b><span class="sum-sep">—</span><span class="en">the old</span> 老年人、<span class="en">the young / the rich / the poor / the injured</span>，谓语用复数。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>零冠词固定场合</b><span class="sum-sep">—</span>学科、三餐、球类、棋类、语言不加冠词：<span class="en">study math / have breakfast / play basketball / speak English</span>；但西洋乐器加 the：<span class="en">play the piano</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>有 the 无 the 意思不同</b><span class="sum-sep">—</span><span class="en">go to school</span> 去上学 vs <span class="en">go to the school</span> 去学校办事；<span class="en">in hospital</span> 住院 vs <span class="en">in the hospital</span> 在医院里；<span class="en">a number of</span> 大量的 vs <span class="en">the number of</span> ……的数量。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>可数单数不能裸奔</b><span class="sum-sep">—</span>前面必须有限定词：不能说 <span class="en">This is pen.</span>，要 <span class="en">This is a pen. / my pen.</span>；复合形容词中间用单数：<span class="en">a three-day holiday</span>。</li>
+      </ol>
     </div>
   </div>
   <div class="exam-card">
@@ -2385,22 +2397,40 @@ body.exam-only .sec-recap{border-color:var(--teal)}
   <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>代词就是「代替名词的词」：人称代词分主宾格 → 物主代词看后面跟不跟名词 → 反身、指示、不定代词各管一摊辨析 → 数词管数目与顺序的表达。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s2-1"><span class="sum-sec">2.1 人称代词<span class="stars">★★★</span></span><span class="sum-core">主格作主语、宾格作宾语；it 占位放长成分</span><span class="sum-kw">It is adj. for sb. to do；find it adj. to do</span></a>
-      <a class="sum-row" href="#s2-2"><span class="sum-sec">2.2 物主代词<span class="stars">★★★</span></span><span class="sum-core">后面有名词用形容词性，没有用名词性</span><span class="sum-kw">my/mine；its ≠ it's</span></a>
-      <a class="sum-row" href="#s2-3"><span class="sum-sec">2.3 反身代词<span class="stars">★★</span></span><span class="sum-core">不能作主语，作宾语、同位语</span><span class="sum-kw">by oneself；enjoy oneself</span></a>
-      <a class="sum-row" href="#s2-4"><span class="sum-sec">2.4 指示代词<span class="stars">★★★</span></span><span class="sum-core">近指 this、远指 that；比较结构 that/those 指代</span><span class="sum-kw">than that / those</span></a>
-      <a class="sum-row" href="#s2-5"><span class="sum-sec">2.5 不定代词<span class="stars">★★★</span></span><span class="sum-core">先数个数（两者/三者），再看肯定否定</span><span class="sum-kw">both/neither/either；the others；a few</span></a>
-      <a class="sum-row" href="#s2-6"><span class="sum-sec">2.6 相互与疑问代词<span class="stars">★</span></span><span class="sum-core">each other 相互；who/what/which 提问</span><span class="sum-kw">whom 宾格；whose 谁的</span></a>
-      <a class="sum-row" href="#s2-7"><span class="sum-sec">2.7 数词<span class="stars">★★</span></span><span class="sum-core">基数表数目、序数表顺序；确切单数模糊复数</span><span class="sum-kw">hundreds of；two thirds；in his thirties</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">it 占位（高频句型）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>it 作形式主语</b><span class="sum-sep">—</span>真主语太长用 it 占位、长成分放后面：<span class="en">It is + adj. + for sb. + to do sth.</span> 对某人来说做某事是……的。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>it 作形式宾语</b><span class="sum-sep">—</span><span class="en">think / feel / consider / believe / find + it + adj. + to do sth.</span>，it 不能省、不能换成 that：<span class="en">I find it necessary to learn a foreign language.</span></li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>its 是「它的」，it's = it is；his 两种物主代词同形，看后面跟不跟名词。</li>
-        <li>请求建议用 some：Would you like some coffee? 否定疑问才用 any。</li>
-        <li>the others 是其余全部，others 只是其他一些；a few/a little 是「有一些」，few/little 是「几乎没有」。</li>
-        <li>复合不定代词作主语谓语用单数；each 能和 of 搭配，every 不能。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">物主与反身</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>物主代词看后面跟不跟名词</b><span class="sum-sep">—</span>空后有名词用形容词性 <span class="en">my / your / his + 名词</span>；空后没名词、单独用名词性 <span class="en">mine / yours / his</span>。his 两种同形，就看后面。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>its 与 it's</b><span class="sum-sep">—</span><span class="en">its</span> 是「它的」；<span class="en">it's = it is / it was</span>：<span class="en">It's so cute.</span> / <span class="en">The cat hurt its paw.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>反身代词不能作主语</b><span class="sum-sep">—</span>不能说 <span class="en">Myself study…</span>；可作宾语、同位语：<span class="en">I saw myself in the mirror.</span> / <span class="en">I myself study…</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>比较里用 that / those 指代</b><span class="sum-sep">—</span>避免重复名词：that 指代可数单数、不可数，those 指代可数复数：<span class="en">the weather in Chongqing … than that in Guiyang</span>。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">不定代词辨析（本章大头）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>复合不定代词谓语单数</b><span class="sum-sep">—</span><span class="en">someone / everybody / something</span> 作主语，谓语动词加 s：<span class="en">Someone is waiting for you.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>some / any 口诀</b><span class="sum-sep">—</span>some 用于肯定句，否定疑问用 any；表达请求或建议，some 来把 any 替：<span class="en">Would you like some coffee?</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>两者组 / 三者以上组</b><span class="sum-sep">—</span>两者：<span class="en">both</span> 都、<span class="en">neither</span> 都不、<span class="en">either</span> 之一；三者以上：<span class="en">all</span> 都、<span class="en">none</span> 都不。两件都不合身用 neither，三个方案都不行用 none。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>other 家族</b><span class="sum-sep">—</span><span class="en">other + 名词</span> 其他的；<span class="en">others</span> 其他一些（还有剩余）；<span class="en">the other</span> 两者中的另一个；<span class="en">the others</span> 其余全部；<span class="en">another</span> 三者以上的另一个、又一：<span class="en">another piece of cake</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>few / little 有 a 就有、无 a 就无</b><span class="sum-sep">—</span><span class="en">a few / a little</span> 有一些（肯定），<span class="en">few / little</span> 几乎没有（否定）；可数用 few，不可数用 little：<span class="en">a few years</span>、<span class="en">little milk left</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>each 能配 of，every 不能</b><span class="sum-sep">—</span><span class="en">each of the students</span> 可以，every of 不行；each 作主语谓语单数。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">数词</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>hundred 确切单数、模糊复数</b><span class="sum-sep">—</span>确切数目用单数：<span class="en">five hundred</span>；模糊数目 + of 用复数：<span class="en">hundreds of</span> 成百上千、<span class="en">thousands of</span>、<span class="en">millions of</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>序数词与分数</b><span class="sum-sep">—</span>序数词前一般加 the：<span class="en">the third</span>；分数分子基数词、分母序数词，分子大于 1 分母加 s：<span class="en">two thirds</span> 2/3、<span class="en">three quarters</span> 3/4。</li>
+      </ol>
     </div>
   </div>
   <div class="exam-card">
@@ -3158,23 +3188,34 @@ body.exam-only .sec-recap{border-color:var(--teal)}
   <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>形容词修饰名词、副词修饰动词 → enough 与 so/such 看位置和后面接什么 → 三级形式（原级 as…as、比较级 than、最高级 the）→ 倍数放最前面。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s3-1"><span class="sum-sec">3.1 形容词用法<span class="stars">★★★</span></span><span class="sum-core">作定语表语；修饰 something 后置；-ed 人 -ing 物</span><span class="sum-kw">something important；interested/interesting</span></a>
-      <a class="sum-row" href="#s3-2"><span class="sum-sec">3.2 副词用法<span class="stars">★★</span></span><span class="sum-core">作状语修饰句、副、形、动；-ly 不全是副词</span><span class="sum-kw">friendly 是形容词；be likely to do</span></a>
-      <a class="sum-row" href="#s3-3"><span class="sum-sec">3.3 enough 与 so/such<span class="stars">★★★</span></span><span class="sum-core">enough 修名词在前、修形副在后；so 接形副 such 接名词</span><span class="sum-kw">clean enough；such a cute girl</span></a>
-      <a class="sum-row" href="#s3-4"><span class="sum-sec">3.4 三级形式<span class="stars">★★</span></span><span class="sum-core">规则 +er/est 或 more/most；不规则五组</span><span class="sum-kw">better/best；worse/worst；less/least</span></a>
-      <a class="sum-row" href="#s3-5"><span class="sum-sec">3.5 原级 as…as<span class="stars">★★★</span></span><span class="sum-core">中间原级，否定可换 so，语序固定</span><span class="sum-kw">as tall a boy as；as high as</span></a>
-      <a class="sum-row" href="#s3-6"><span class="sum-sec">3.6 比较级<span class="stars">★★★</span></span><span class="sum-core">than 结构；much 修饰、of the two 加 the</span><span class="sum-kw">the taller of the two；superior to</span></a>
-      <a class="sum-row" href="#s3-7"><span class="sum-sec">3.7 最高级<span class="stars">★★★</span></span><span class="sum-core">the + 最高级；one of the + 最高级 + 复数</span><span class="sum-kw">one of the most beautiful cities</span></a>
-      <a class="sum-row" href="#s3-8"><span class="sum-sec">3.8 倍数<span class="stars">★★★</span></span><span class="sum-core">倍数放前面，套 as…as / 比较级 / the size of</span><span class="sum-kw">twice as big as</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">形副分工</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>-ed 形容人，-ing 形容物</b><span class="sum-sep">—</span>人感到用 -ed：<span class="en">excited / interested / bored</span>；物令人用 -ing：<span class="en">exciting / interesting / boring</span>。同一句可并存：<span class="en">I am interested in the interesting cartoon.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>形容词后置</b><span class="sum-sep">—</span>修饰复合不定代词放后面：<span class="en">something important</span>、<span class="en">anything interesting</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>-ly 结尾不一定是副词</b><span class="sum-sep">—</span><span class="en">friendly / lovely / likely / lonely / daily</span> 是形容词；记搭配 <span class="en">be likely to do</span> 可能做某事。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>人感到用 -ed、物令人用 -ing；同一句可并存：interested in the interesting cartoon。</li>
-        <li>very/quite 只能修饰原级，much/even/far 才修饰比较级；不能双重比较 more bigger。</li>
-        <li>so many students（so+many）但 such a cute girl（such+a+adj.+单数）；hard/hardly、late/lately 意思完全不同。</li>
-        <li>superior/inferior 后接 to 不接 than；比较对象一致，population 比 that of。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">enough 与 so / such</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>enough 位置</b><span class="sum-sep">—</span>修饰名词放前面：<span class="en">enough money</span>；修饰形容词副词放后面：<span class="en">fast enough / old enough</span>，不能写 <span class="en">enough clean</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>so 是副词，such 是形容词</b><span class="sum-sep">—</span><span class="en">so + adj./adv.</span>、<span class="en">so cute a girl</span>、<span class="en">so many students</span>；<span class="en">such a cute girl</span>、<span class="en">such cute girls</span>。先看空后是形容词还是 a/an + 名词。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">三级比较</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="常考">★★</span><b>不规则三级背熟</b><span class="sum-sep">—</span><span class="en">good/well–better–best</span>、<span class="en">bad/badly–worse–worst</span>、<span class="en">many/much–more–most</span>、<span class="en">little–less–least</span>（<span class="en">at least</span> 至少）。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>原级 as … as</b><span class="sum-sep">—</span>中间只能用原级：<span class="en">as tall as</span>；否定 <span class="en">not as/so … as</span> 不如；语序固定 <span class="en">as tall a boy as</span>，不能写 <span class="en">as a tall boy as</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>比较级修饰词</b><span class="sum-sep">—</span>加强用 <span class="en">much / even / still / far / a great deal</span>，弱化用 <span class="en">a little / a bit</span>：<span class="en">much taller</span>。<span class="en">very / quite / too / so</span> 只能修饰原级；不能双重比较 <span class="en">more bigger</span> ✗。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>of the two 要加 the</b><span class="sum-sep">—</span>比较级前一般不加 the，但两者中更……要加：<span class="en">Lily is the taller of the two.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>越来越 / 越……越……</b><span class="sum-sep">—</span><span class="en">hotter and hotter</span>、<span class="en">more and more important</span>；<span class="en">The harder you study, the luckier you are.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>superior / inferior + to</b><span class="sum-sep">—</span><span class="en">be superior to</span> 优于、<span class="en">be inferior to</span> 不如，固定搭配用 to 不用 than。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>最高级与 one of</b><span class="sum-sep">—</span><span class="en">the + 最高级</span>，副词最高级前 the 可省；<span class="en">one of + the + 最高级 + 复数名词</span>：<span class="en">one of the biggest problems</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>倍数放最前面</b><span class="sum-sep">—</span><span class="en">This room is twice as big as that one.</span> 不能写 <span class="en">as twice big as</span>；另两式：倍数 + 比较级 + than、倍数 + the size of。</li>
+      </ol>
     </div>
   </div>
   <div class="exam-card">
@@ -3894,24 +3935,40 @@ body.exam-only .sec-recap{border-color:var(--teal)}
   <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>介词放在名词前表关系，按意思分八组：时间、地点方位、工具方式、原因、「除了」、计量、让步，最后 against 一词多义；介词后代词用宾格、动词变 doing。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s4-0"><span class="sum-sec">介词总论</span><span class="sum-core">前置词表关系；后接宾格/doing</span><span class="sum-kw">fond of him / painting</span></a>
-      <a class="sum-row" href="#s4-1"><span class="sum-sec">一．时间<span class="stars">★★★</span></span><span class="sum-core">at 时刻、on 天、in 大范围；for 段 since 点</span><span class="sum-kw">not … until …；last month 不加介词</span></a>
-      <a class="sum-row" href="#s4-2"><span class="sum-sec">二．地点方位<span class="stars">★★★</span></span><span class="sum-core">in 大 at 小；接触 on、正上 over、数值 above</span><span class="sum-kw">between/among；方位 in/on/to</span></a>
-      <a class="sum-row" href="#s4-3"><span class="sum-sec">三．工具方式<span class="stars">★★</span></span><span class="sum-core">by 方法交通、with 具体工具、in 语言、on 设备</span><span class="sum-kw">by bus；on foot；via satellite</span></a>
-      <a class="sum-row" href="#s4-4"><span class="sum-sec">四．原因<span class="stars">★★</span></span><span class="sum-core">for 因为；thanks to 一组 + 名词</span><span class="sum-kw">because + 句子</span></a>
-      <a class="sum-row" href="#s4-5"><span class="sum-sec">五．「除了」<span class="stars">★★★</span></span><span class="sum-core">包含 besides、排除 except/but、美中不足 except for</span><span class="sum-kw">nothing but 只有</span></a>
-      <a class="sum-row" href="#s4-6"><span class="sum-sec">六．计量<span class="stars">★★</span></span><span class="sum-core">at 价格说法、for 具体金额、by 按……计</span><span class="sum-kw">at a low price；for 500 dollars</span></a>
-      <a class="sum-row" href="#s4-7"><span class="sum-sec">七．让步<span class="stars">★★</span></span><span class="sum-core">despite/in spite of + 名词</span><span class="sum-kw">although + 句子</span></a>
-      <a class="sum-row" href="#s4-8"><span class="sum-sec">八．against<span class="stars">★★★</span></span><span class="sum-core">反对/违反/挨着/不利于/预防</span><span class="sum-kw">pushing against one another</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">介词后面跟什么</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>介词后代词宾格、动词变 doing</b><span class="sum-sep">—</span><span class="en">I am fond of him.</span> 不能说 fond of he；<span class="en">fond of painting</span> 不能说 fond of paint。介词后不跟完整句子：空后是名词选介词，空后是句子选连词。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>一般 in the evening，具体到某天就变 on：on a rainy evening / on Sunday morning。</li>
-        <li>on 贴表面、over 正上方、above 位置高还管温度数值；between 两者、among 三者以上。</li>
-        <li>besides（包含）只比 beside（旁边）多一个 s；except（排除）别看成 expect（期待）。</li>
-        <li>介词后面不跟完整句子：空后是名词选介词，空后是句子选连词（despite/although、thanks to/because）。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">时间介词</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>at 点、on 天、in 大范围</b><span class="sum-sep">—</span><span class="en">at 10:00 / at noon</span>；<span class="en">on June 5 / on Thursday</span>；<span class="en">in 2027 / in June / in summer / in the morning</span>。一般 <span class="en">in the evening</span>，具体到某天变 on：<span class="en">on a rainy evening / on Sunday morning</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>for 时间段，since 时间点</b><span class="sum-sep">—</span><span class="en">for one month</span> 持续多久；<span class="en">since last month</span> 自从某时起，通常配完成时。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>not … until … 直到……才</b><span class="sum-sep">—</span>常考：<span class="en">He didn't go home until 11 p.m.</span>；<span class="en">this / last / next / every</span> 前不加介词：<span class="en">last month</span>。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">地点方位</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>in 大地点，at 小地点</b><span class="sum-sep">—</span><span class="en">in China / in Chongqing</span>；<span class="en">at the airport / at school / at the bus stop</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>on / over / above 分清</b><span class="sum-sep">—</span>on 贴表面（<span class="en">on the table</span>）；over 正上方不接触、也表超过（<span class="en">the bridge over the river</span>）；above 位置更高，还管温度数值：<span class="en">above 35°C / above 90 points</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>穿过类</b><span class="sum-sep">—</span><span class="en">through</span> 从内部穿过（tunnel）、<span class="en">across</span> 从表面穿过（street）、<span class="en">past</span> 经过、<span class="en">along</span> 沿着（river）。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>between 两者，among 三者以上</b><span class="sum-sep">—</span><span class="en">between you and me</span>；<span class="en">popular among students</span>、<span class="en">among the top five</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>in / on / to 表方位</b><span class="sum-sep">—</span>in 包含在内：<span class="en">Taiwan lies in the southeast of China.</span>；on 接壤；to 隔海相望：<span class="en">Japan is to the east of China.</span></li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">高频辨析组</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>「除了」四兄弟</b><span class="sum-sep">—</span><span class="en">except</span> 排除（不吃鱼）；<span class="en">besides</span> 包含、还有（英语也学）；<span class="en">except for</span> 美中不足；<span class="en">but</span> 排除，常配否定词：<span class="en">nothing but</span> 只有。besides 只比 beside（旁边）多一个 s。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>by 方法，with 工具</b><span class="sum-sep">—</span>交通工具前不加冠词：<span class="en">by bus / by plane</span>，步行 <span class="en">on foot</span>；手里拿的具体工具用 with：<span class="en">write with pens</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>原因与让步：介词 vs 连词</b><span class="sum-sep">—</span><span class="en">thanks to = because of = owing to = due to</span> + 名词，because + 句子；<span class="en">despite / in spite of</span> + 名词，although + 句子。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>at 价格速度，for 金额</b><span class="sum-sep">—</span><span class="en">at a low price</span> 以低价；<span class="en">sold his car for 500 dollars</span> 卖了多少钱。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>against 不只是「反对」</b><span class="sum-sep">—</span>真题考「挨着、靠着」：<span class="en">against the wall</span>、<span class="en">pushing against one another</span> 互相推挤。</li>
+      </ol>
     </div>
   </div>
   <div class="exam-card">
@@ -4597,21 +4654,33 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>动词决定句子形式：先分四类（实义、系、情态、助）→ 实义动词撑起五大基本句型 → 情态动词表态度语气，基本用法加 have done 表推测与虚拟。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s5-1"><span class="sum-sec">一．含义及分类</span><span class="sum-core">四类动词；双宾 vs 宾补；系动词后跟形容词</span><span class="sum-kw">间人直物；looks tired；借助要还原</span></a>
-      <a class="sum-row" href="#s5-2"><span class="sum-sec">二．基本形式</span><span class="sum-core">原形/三单/过去式/过去分词/现在分词</span><span class="sum-kw">不规则背：eat-ate-eaten</span></a>
-      <a class="sum-row" href="#s5-3"><span class="sum-sec">三．五大句型</span><span class="sum-core">主谓、主谓宾、双宾、宾补、主系表</span><span class="sum-kw">长句先找主干</span></a>
-      <a class="sum-row" href="#s5-4"><span class="sum-sec">情态动词总论</span><span class="sum-core">表态度语气，后跟原形，无人称变化</span><span class="sum-kw">have to 例外</span></a>
-      <a class="sum-row" href="#s5-5"><span class="sum-sec">1．基本用法</span><span class="sum-core">can/will/may/must/shall/used to 各管什么</span><span class="sum-kw">can't…too…；mustn't 禁止；used to 三兄弟</span></a>
-      <a class="sum-row" href="#s5-6"><span class="sum-sec">2．+have done（重点）<span class="stars">★★★</span></span><span class="sum-core">推测过去 vs 虚拟本该却没</span><span class="sum-kw">must have done；should have done</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">动词与句型</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>五大基本句型</b><span class="sum-sep">—</span>① 主+谓(vi.) ② 主+谓(vt.)+宾语 ③ 主+谓+双宾语 ④ 主+谓+宾语+宾补 ⑤ 主+系动词+表语。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>双宾语 vs 宾补：加 be 试一试</b><span class="sum-sep">—</span>加 be 能成句的是宾补：<span class="en">The noise made me mad.</span>（I am mad）；加不了、只能改 to/for 短语的是双宾语：<span class="en">He told me a secret.</span> 记「间人直物」。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>系动词后跟形容词</b><span class="sum-sep">—</span>表语用形容词不跟副词：<span class="en">She looks tired.</span>、<span class="en">sounds great</span>、<span class="en">feel tired</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>need / dare 两副面孔</b><span class="sum-sep">—</span>+to do 是实义动词（needs、doesn't need）；+do 是情态动词（needn't、Need he…?）。借了 does/did，实义动词变回原形。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>双宾语加不了 be、宾补加得了 be：gave me a package（双宾）vs made me mad（宾补）。</li>
-        <li>系动词后跟形容词不跟副词：looks tired、sounds great、feel tired。</li>
-        <li>mustn't 是禁止，回答 Must I…? 否定用 don't have to / needn't；否定推测用 can't have done，没有 mustn't have done。</li>
-        <li>used to do 过去常常、be used to doing 习惯于、be used to do 被用来——看 to 后面跟什么。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">情态动词基本用法</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>mustn't 是禁止，不是「不必」</b><span class="sum-sep">—</span><span class="en">You mustn't smoke here.</span> 回答 <span class="en">Must I …?</span> 否定用 <span class="en">No, you don't have to / you needn't.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>used to 三兄弟</b><span class="sum-sep">—</span><span class="en">used to do</span> 过去常常（现在不做了）；<span class="en">be/get used to doing</span> 习惯于；<span class="en">be used to do</span> 被用来做。看 to 后面跟什么。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>cannot … too …</b><span class="sum-sep">—</span>再……也不为过：<span class="en">You cannot be too careful when you are driving.</span></li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">情态动词 + have done（重点）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>推测三档</b><span class="sum-sep">—</span>肯定 <span class="en">must</span> 一定、可能 <span class="en">may/might/can/could</span>、否定 <span class="en">can't/couldn't</span> 不可能。+do 推测现在将来，+have done 推测过去：<span class="en">It must have rained last night.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>没有 mustn't have done</b><span class="sum-sep">—</span>否定推测只能用 <span class="en">can't/couldn't have done</span>；mustn't 只能 +do 表禁止。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>should have done 本应该却没做</b><span class="sum-sep">—</span>= ought to have done；<span class="en">shouldn't have done</span> 本不应该做却做了。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>needn't have done 本不需要却做了</b><span class="sum-sep">—</span><span class="en">You needn't have watered these flowers.</span>（实际浇了）；<span class="en">need have done</span> 本需要却没做。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>could have done 本能够却没做到</b><span class="sum-sep">—</span><span class="en">He could have passed the test, but he was too careless.</span></li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -5110,26 +5179,30 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>英文是形合语言：八大成分分主要（主谓宾宾补表）和修饰（定状同位）两组，长句先找主干再挂修饰；句子按结构分简单/并列/复合，按用途分陈述/疑问/祈使/感叹。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s6-0"><span class="sum-sec">6.1 句子成分</span><span class="sum-core">八大成分两组；先主干后修饰</span><span class="sum-kw">The girl is reading the book.</span></a>
-      <a class="sum-row" href="#s6-1"><span class="sum-sec">1．谓语</span><span class="sum-core">只能动词充当，一句一个谓语</span><span class="sum-kw">非谓语不能作谓语</span></a>
-      <a class="sum-row" href="#s6-2"><span class="sum-sec">2．主语</span><span class="sum-core">名词性结构都能作主语</span><span class="sum-kw">doing/to do/从句；it 形式主语</span></a>
-      <a class="sum-row" href="#s6-3"><span class="sum-sec">3．宾语</span><span class="sum-core">动作承受者；it 形式宾语</span><span class="sum-kw">find it adj. to do</span></a>
-      <a class="sum-row" href="#s6-4"><span class="sum-sec">4．表语</span><span class="sum-core">系动词后，主语是什么/怎么样</span><span class="sum-kw">表语从句 that 不省</span></a>
-      <a class="sum-row" href="#s6-5"><span class="sum-sec">5．宾补</span><span class="sum-core">补充说明宾语，与宾语主谓关系</span><span class="sum-kw">keep our room clean</span></a>
-      <a class="sum-row" href="#s6-6"><span class="sum-sec">6．定语</span><span class="sum-core">修饰名词，……的</span><span class="sum-kw">介词短语/非谓语/定语从句</span></a>
-      <a class="sum-row" href="#s6-7"><span class="sum-sec">7．状语</span><span class="sum-core">修饰动词或全句，何时何地为何</span><span class="sum-kw">句首 to do 表目的</span></a>
-      <a class="sum-row" href="#s6-8"><span class="sum-sec">8．同位语</span><span class="sum-core">解释说明名词；抽象名词后 that 从句</span><span class="sum-kw">that 后完整=同位语</span></a>
-      <a class="sum-row" href="#s6-9"><span class="sum-sec">按结构划分</span><span class="sum-core">简单/并列/主从复合；三大类从句</span><span class="sum-kw">数谓语看连词</span></a>
-      <a class="sum-row" href="#s6-10"><span class="sum-sec">按用途划分</span><span class="sum-core">陈述/疑问/祈使/感叹</span><span class="sum-kw">What a…! / How adj. a…!</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">句子骨架</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>八大成分分两组</b><span class="sum-sep">—</span>主要成分：主语、谓语、宾语、宾补、表语；修饰成分：定语、状语、同位语。长句先找主干，再挂修饰。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>一个句子一个谓语</b><span class="sum-sep">—</span>谓语只能由动词充当，非谓语（to do / doing / done）不能作谓语；多了就要连词或改非谓语：<span class="en">Swimming … is …</span> 里谓语只有 is。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>主语看「名词性」</b><span class="sum-sep">—</span>名词、代词、数词、to do、doing、the+adj. 一类人、从句都能作主语；形容词不能作主语（Confidence 不是 Confident）。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>一个简单句只能一个谓语动词，多了就要连词或改非谓语；Swimming…is… 里谓语只有 is。</li>
-        <li>形容词不能作主语（Confidence 不是 Confident）；very 不能修饰动词（know her well）。</li>
-        <li>表语从句 that 不能省，宾语从句 that 可省；同位语从句 that 后完整，定语从句 that 后缺成分。</li>
-        <li>感叹句中心词是名词用 what、形容词用 how，对应 such/so 的分工。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">it 占位与从句位置</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>it 形式主语 / 形式宾语</b><span class="sum-sep">—</span>to do 太长用 it 占位挪句尾：看到句首 It 先往句尾找 to do；<span class="en">think/find + it + adj. + to do</span>，it 占位、adj. 是宾补、to do 是真宾语。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>表语从句 that 不能省</b><span class="sum-sep">—</span><span class="en">My advice is that he should work hard.</span> 和宾语从句 that 可省不同。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>同位语从句 vs 定语从句</b><span class="sum-sep">—</span>同位语解释抽象名词（news / fact / idea），that + 完整句子、不作成分；定语从句 that + 缺成分、要作主语或宾语：<span class="en">the game that I will never forget</span>。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">句子类型</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="常考">★★</span><b>三大从句按成分归类</b><span class="sum-sep">—</span>名词性从句（主、宾、表、同位）、定语从句、状语从句，对应八大成分，后面第九、十、十三章逐个展开。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>感叹句 what / how</b><span class="sum-sep">—</span>what 修饰名词（= such）：<span class="en">What a clever girl she is!</span>；how 修饰形容词/副词（= so）：<span class="en">How clever a girl she is!</span>，a/an 跟在形容词后。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>very 不能修饰动词</b><span class="sum-sep">—</span>修饰动词用 well：<span class="en">know her well</span>，不能说 know her very。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -6279,28 +6352,37 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>时态 = 4 时间 × 4 体（一般/进行/完成/完成进行），骨架横着记、时间竖着换；完成体是单选重点；语态只看主语是发出者还是承受者，被动 = be done 只变 be。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s7-0"><span class="sum-sec">7.1 时态总论</span><span class="sum-core">16 种时态表；完成体一列最重要</span><span class="sum-kw">be doing / have done / have been doing</span></a>
-      <a class="sum-row" href="#s7-1"><span class="sum-sec">一．一般现在时</span><span class="sum-core">习惯、真理、时刻表、主将从现</span><span class="sum-kw">train leaves；if it rains</span></a>
-      <a class="sum-row" href="#s7-2"><span class="sum-sec">二．一般过去时</span><span class="sum-core">过去动作状态；ago/yesterday 时间词</span><span class="sum-kw">used to do 三兄弟</span></a>
-      <a class="sum-row" href="#s7-3"><span class="sum-sec">三．一般将来时</span><span class="sum-core">表将来七种形式</span><span class="sum-kw">will do；be about to do；there will be</span></a>
-      <a class="sum-row" href="#s7-4"><span class="sum-sec">四．过去将来时</span><span class="sum-core">站在过去看将来</span><span class="sum-kw">would do；was going to do</span></a>
-      <a class="sum-row" href="#s7-5"><span class="sum-sec">7.2 进行体</span><span class="sum-core">be doing，时刻决定哪种进行时</span><span class="sum-kw">now / at that time / this time tomorrow</span></a>
-      <a class="sum-row" href="#s7-6"><span class="sum-sec">一．现在完成时</span><span class="sum-core">影响现在或持续到现在；时间词整组</span><span class="sum-kw">for/since/so far；been to/gone to</span></a>
-      <a class="sum-row" href="#s7-7"><span class="sum-sec">二．过去完成时</span><span class="sum-core">过去的过去，先找参照点</span><span class="sum-kw">by the end of last term；had planned…but</span></a>
-      <a class="sum-row" href="#s7-8"><span class="sum-sec">三．将来完成时</span><span class="sum-core">将来某时之前完成</span><span class="sum-kw">by + 将来时间 → will have done</span></a>
-      <a class="sum-row" href="#s7-9"><span class="sum-sec">四．完成时句型</span><span class="sum-core">第几次、最……、hardly…when…</span><span class="sum-kw">is+have done；一 had 就 did</span></a>
-      <a class="sum-row" href="#s7-10"><span class="sum-sec">完成进行体</span><span class="sum-core">强调过程持续 vs 结果完成</span><span class="sum-kw">have been writing / have written</span></a>
-      <a class="sum-row" href="#s7-11"><span class="sum-sec">7.3 语态</span><span class="sum-core">被动 be done，时态在 be 上</span><span class="sum-kw">has been done ≠ has been doing</span></a>
-      <a class="sum-row" href="#s7-12"><span class="sum-sec">被动其他考点</span><span class="sum-core">不及物/系动词无被动；主表被</span><span class="sum-kw">be worth doing；need doing；It is said that</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">时态骨架</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>16 种时态 = 4 时间 × 4 体</b><span class="sum-sep">—</span>现在/过去/将来/过去将来 × 一般/进行/完成/完成进行。骨架横着记：进行体 <span class="en">be doing</span>、完成体 <span class="en">have done</span>、完成进行体 <span class="en">have been doing</span>，时间竖着换。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>主将从现</b><span class="sum-sep">—</span>时间/条件状语从句中，主句一般将来时、从句一般现在时表将来：<span class="en">when / as soon as / until / if / unless</span>。看到 tomorrow 不一定 will。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>一般现在时两个特殊用法</b><span class="sum-sep">—</span>客观真理永远现在时：<span class="en">The earth moves around the sun.</span> 主句过去时从句也照用；时刻表表将来：<span class="en">The next train leaves at 8:00.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>表将来七种形式</b><span class="sum-sep">—</span><span class="en">will do / shall do / be going to do / be about to do（马上）/ be to do（安排）</span>、位移动词进行时、时刻表一般现在时，考试主要考选哪种。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>看到 tomorrow 不一定 will：时刻表和主将从现从句用一般现在时。</li>
-        <li>ago/yesterday 不能配现在完成时；短暂性动词不能接 for 时间段，要换状态（has been open）。</li>
-        <li>by + 时间先选完成时：by now 现在完成、by 过去时间过去完成、by 将来时间将来完成。</li>
-        <li>happen/belong to/consist of 和系动词没有被动；be worth doing、need doing 是主动形式表被动。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">完成体（单选重点）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>现在完成时时间词整组背</b><span class="sum-sep">—</span><span class="en">already / yet、never / ever、recently = lately、so far = by now、in the past few years、for + 时间段、since + 过去时间点</span>。ago/yesterday 不能配现在完成时。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>been to / gone to / been in</b><span class="sum-sep">—</span>been to 去过（人已回来）、gone to 去了（人不在这儿）、been in 待在某地持续多久。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>短暂性动词不接时间段</b><span class="sum-sep">—</span>要换成状态：<span class="en">The shop has been open for three hours.</span> 不能说 has opened for three hours。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>过去完成时 = 过去的过去</b><span class="sum-sep">—</span><span class="en">When I arrived, the movie had started.</span> 标志：<span class="en">by the time + did → 主句 had done</span>；<span class="en">had planned … but …</span> 过去未实现的打算，翻译常考。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>看到 by 先选完成时</b><span class="sum-sep">—</span><span class="en">by now</span> 现在完成、<span class="en">by + 过去时间</span> 过去完成、<span class="en">by + 将来时间</span> 将来完成；by the time 从句反推主句。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>完成时三个句型</b><span class="sum-sep">—</span>第几次做：<span class="en">It is the + 序数词 + time + that + 现在完成时</span>（was 配过去完成）；最……的：<span class="en">the + 最高级 + that + 现在完成时</span>；<span class="en">hardly … when …</span> 一 had 就 did。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>完成进行 vs 完成</b><span class="sum-sep">—</span>完成进行强调过程持续：<span class="en">have been writing letters</span>；完成强调结果：<span class="en">have written two letters</span>。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">语态</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>被动 = be done，只变 be</b><span class="sum-sep">—</span><span class="en">am/is/are done、was/were done、will be done、is being done、has been done</span>。别混：<span class="en">have been done</span> 现在完成被动，<span class="en">have been doing</span> 现在完成进行。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>不及物动词无被动</b><span class="sum-sep">—</span><span class="en">happen / take place / occur、come true、belong to、consist of、break out</span> 和系动词都没有被动形式。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>主动形式表被动</b><span class="sum-sep">—</span><span class="en">be worth doing</span>：<span class="en">The movie is worth watching.</span>；<span class="en">need/want/require/deserve + doing</span> 主语是物被处置：<span class="en">The machine needs repairing.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>It is said that …</b><span class="sum-sep">—</span><span class="en">It is said/reported/believed/supposed that…</span> 据说/据报道/人们认为；<span class="en">It is well-known that…</span> 众所周知。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>时态语态题两步走</b><span class="sum-sep">—</span>① 看选项有没有 be done，先判断语态 ② 判断时态（时间词、翻译句子、其他动词）。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -7152,24 +7234,32 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>主谓一致就是谓语跟主语走：先分清看近（就近）、看远（就远）、and 默认复数，再逐个处理特殊名词、量词、不定代词、非名词主语和定语从句先行词。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s8-0"><span class="sum-sec">主谓一致总论</span><span class="sum-core">人称单复数与主语一致</span><span class="sum-kw">be/do/have/实义动词+s</span></a>
-      <a class="sum-row" href="#s8-1"><span class="sum-sec">一．就近原则</span><span class="sum-core">看离谓语最近的主语</span><span class="sum-kw">either…or…；There is a cat and two dogs</span></a>
-      <a class="sum-row" href="#s8-2"><span class="sum-sec">二．就远原则</span><span class="sum-core">看前面的主语，划掉中间插入</span><span class="sum-kw">as well as；together with；except</span></a>
-      <a class="sum-row" href="#s8-3"><span class="sum-sec">三．and 连接</span><span class="sum-core">默认复数，三种例外单数</span><span class="sum-kw">many a；the writer and poet；bread and butter</span></a>
-      <a class="sum-row" href="#s8-4"><span class="sum-sec">四．特殊名词</span><span class="sum-core">集体、两部分、-s 单数、同形、整体量</span><span class="sum-kw">family is/are；Physics is；police 复数</span></a>
-      <a class="sum-row" href="#s8-5"><span class="sum-sec">五．量词 + n.</span><span class="sum-core">有的看后面名词，有的看量词本身</span><span class="sum-kw">a/the number of；quantities of</span></a>
-      <a class="sum-row" href="#s8-6"><span class="sum-sec">六．不定代词</span><span class="sum-core">单数堆/复数堆；each 位置定单复</span><span class="sum-kw">Each of…has / students each have</span></a>
-      <a class="sum-row" href="#s8-7"><span class="sum-sec">七．其他特殊主语</span><span class="sum-core">doing/to do/从句单数；the+adj. 一类人复数</span><span class="sum-kw">What I want are…；the young are</span></a>
-      <a class="sum-row" href="#s8-8"><span class="sum-sec">八．定语从句中</span><span class="sum-core">从句谓语看先行词，only 例外</span><span class="sum-kw">one of…who have / the only one…who has</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">三大原则</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>就近原则：看离谓语更近的主语</b><span class="sum-sep">—</span>触发：<span class="en">or、either…or…、neither…nor…、not only…but (also)…、not…but…</span>。<span class="en">Neither you nor I am good at French.</span> 近的是 I 用 am。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>There be 跟第一个名词走</b><span class="sum-sep">—</span><span class="en">There is a cat and two dogs in the yard.</span> 后面再加 and + 复数也不变；<span class="en">There has</span> 永远错。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>就远原则：把中间那串划掉</b><span class="sum-sep">—</span><span class="en">as well as、with / together with、besides / except / but、including、rather than</span> 等插入成分不影响，谓语看前面的主语。not only…but also 看后面，as well as 看前面，都译「和」最爱设坑。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>and 用单数的三种情况</b><span class="sum-sep">—</span>① every/each/no/many a 修饰：<span class="en">Many a student comes…</span> ② 只第一个名词前有冠词指同一人：<span class="en">The writer and poet gives…</span> ③ 一个概念：<span class="en">bread and butter、law and order</span>。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>not only…but also… 看后面（就近），as well as 看前面（就远），都译「和」最爱设坑。</li>
-        <li>There be 的 be 跟第一个名词走；There has 永远错。</li>
-        <li>a number of 谓语复数、the number of 谓语单数；quantity/amount 看自己单复数。</li>
-        <li>one of + 复数名词从句用复数，the only one 从句用单数。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">特殊主语</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="常考">★★</span><b>集体名词与 -s 单数</b><span class="sum-sep">—</span>family/committee 看整体单数、看成员复数；学科名 <span class="en">physics / mathematics</span>、国名机构书名 <span class="en">the United States / The Times</span> 用单数。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>a number of 复数，the number of 单数</b><span class="sum-sep">—</span><span class="en">a number of</span> 大量的 + 可数复数，谓语复数；<span class="en">the number of</span> ……的数量，谓语单数。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>量词看方向</b><span class="sum-sep">—</span>分数、百分数、<span class="en">a lot of / the rest of / half of</span> 看 of 后面名词：<span class="en">40% of the workers are…</span>；<span class="en">a large quantity/amount of</span> 看 quantity/amount 本身单复数，与后面名词无关。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>不定代词作主语谓语单数</b><span class="sum-sep">—</span><span class="en">one / each / either / neither / much / little / 复合不定代词</span>；<span class="en">Each of the students has…</span> 但 each 作同位语跟主语走：<span class="en">The students each have…</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>非名词主语大多单数</b><span class="sum-sep">—</span>doing / to do、从句作主语谓语单数；what 从句看表语：<span class="en">What I want are two houses.</span>；<span class="en">the + adj.</span> 一类人谓语复数。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">定语从句里的主谓一致</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>从句谓语看先行词</b><span class="sum-sep">—</span>关系词作主语时，从句谓语单复数取决于先行词。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>one of + 复数名词从句用复数</b><span class="sum-sep">—</span><span class="en">one of the students who have been to America</span>；但 <span class="en">the only one of the girls who was accepted</span> 有 only 就单数。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -7894,23 +7984,39 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>定语从句 = 先行词 + 关系词 + 从句：先看从句缺不缺成分定代词还是副词，再看先行词指什么选具体词，最后处理 whose/as/介词+which 和从句谓语单复数。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s9-0"><span class="sum-sec">定语从句总论</span><span class="sum-core">用句子作定语修饰名词代词</span><span class="sum-kw">who won the match</span></a>
-      <a class="sum-row" href="#s9-1"><span class="sum-sec">一．定从结构</span><span class="sum-core">三要素；完整性定代词/副词</span><span class="sum-kw">缺成分代词，完整副词</span></a>
-      <a class="sum-row" href="#s9-2"><span class="sum-sec">二．定从分类</span><span class="sum-core">限制性无逗号、非限制性有逗号</span><span class="sum-kw">有逗号排除 that/why</span></a>
-      <a class="sum-row" href="#s9-3"><span class="sum-sec">三．关系代词</span><span class="sum-core">who/whom/which/that 分工；that 五用两不用</span><span class="sum-kw">两代限形特有序</span></a>
-      <a class="sum-row" href="#s9-4"><span class="sum-sec">续 whose / as</span><span class="sum-core">whose 表所属；as 固定搭配表正如</span><span class="sum-kw">such…as；as is known to all</span></a>
-      <a class="sum-row" href="#s9-5"><span class="sum-sec">（二）关系副词</span><span class="sum-core">when/where/why = 介词+which + 完整句</span><span class="sum-kw">抽象地点 point/situation 用 where</span></a>
-      <a class="sum-row" href="#s9-6"><span class="sum-sec">（三）介词+which/whom</span><span class="sum-core">介词由搭配定；数词+of which/whom</span><span class="sum-kw">of which / from whom / four of whom</span></a>
-      <a class="sum-row" href="#s9-7"><span class="sum-sec">四．主谓一致</span><span class="sum-core">从句谓语看先行词，only 例外</span><span class="sum-kw">one of…who take / only one…who has</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">选词三步</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>先看从句缺不缺成分</b><span class="sum-sep">—</span>缺主语、宾语 → 关系代词；不缺主要成分 → 关系副词。同一先行词两种都能出：<span class="en">The park which has a lake…</span> / <span class="en">The park where kids fly kites…</span> 先行词是地点时间不等于用 where/when。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>再看先行词指什么</b><span class="sum-sep">—</span>指人 who/whom、指物 which/that、所属 whose、时间 when、地点 where、原因 why；最后处理特殊用法。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>先行词是地点时间不等于用 where/when：从句缺宾语仍用 which/that（the day which I'll never forget）。</li>
-        <li>有逗号不用 that/why；介词后不用 that/who，只能 which/whom。</li>
-        <li>so/such…as 后缺成分，so/such…that 后完整；the same…as 同类不同物，the same…that 同一物。</li>
-        <li>修饰整个主句句首只能 as，which 不能放句首。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">that 的能与不能</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>只能用 that 五种（两代限形特有序）</b><span class="sum-sep">—</span>① 先行词既有人又有物 ② 指物的不定代词或被其修饰（everything/any）③ the only / the very 修饰 ④ 最高级、序数词修饰 ⑤ 主句是 who/which 特殊疑问句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>不能用 that 两种</b><span class="sum-sep">—</span>① 非限制性定语从句（有逗号）② 介词之后（<span class="en">for which</span> 不能换 for that）。有逗号 why 也不能用，换 <span class="en">for which</span>。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>who / whom 与省略</b><span class="sum-sep">—</span>介词之后不能用 who，用 whom：<span class="en">the man to whom I spoke</span>；限制性从句中作宾语的关系代词可以省略。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">whose / as / 关系副词</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>whose 看所属</b><span class="sum-sep">—</span>空后紧跟名词且与先行词是所属关系就选 whose：<span class="en">the building whose roof is blue</span>；its 是物主代词不能引导从句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>as 看搭配</b><span class="sum-sep">—</span><span class="en">such…as…、so…as…、the same…as…、as…as…</span> 先行词前有这些词直接选 as。the same…as 同类不同物，the same…that 同一物。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>so/such…as vs so/such…that</b><span class="sum-sep">—</span>as 引导定语从句 + 不完整句子（缺宾语）；that 引导结果状语从句 + 完整句子（保留 him 这类宾语）。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>as / which 指整个主句</b><span class="sum-sep">—</span>选 as「正如」或 which「这件事」；which 不能放在句首，句首只能 as。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>where 含抽象地点</b><span class="sum-sep">—</span><span class="en">point 地步、situation 情况、position 职位、case 情况、stage 阶段</span> 后面常考 where；where = in/at/on which。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">介词 + which/whom 与主谓一致</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>介词把先行词代回从句定</b><span class="sum-sep">—</span><span class="en">pay for → for which、learn from → from whom、be proud of → of which</span>；指人只能 whom、指物只能 which。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>数词 + of which/whom</b><span class="sum-sep">—</span>对先行词数量限定，前面要有逗号：<span class="en">ten employees, four of whom…</span>、<span class="en">two books, both of which are interesting</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>从句谓语看先行词，only 一出现就单数</b><span class="sum-sep">—</span><span class="en">one of the volunteers who take part in…</span> 复数；<span class="en">the only one of the players who has mastered…</span> 单数。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -8463,20 +8569,30 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>名词性从句就是名词位置上的从句：按位置分主、宾、表、同位四类，连接词记「3 连 4 副 5 代」先看完整性，语序永远陈述，时态主过从过。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s10-0"><span class="sum-sec">名词性从句总论</span><span class="sum-core">起名词作用，按位置分四类</span><span class="sum-kw">缩成名词看位置</span></a>
-      <a class="sum-row" href="#s10-1"><span class="sum-sec">一．分类</span><span class="sum-core">主/宾/表/同位；it 形式主宾语</span><span class="sum-kw">It is important that…；reason why…is that…</span></a>
-      <a class="sum-row" href="#s10-2"><span class="sum-sec">二．连接词（考点）</span><span class="sum-core">3 连 4 副 5 代；whether/if 区别</span><span class="sum-kw">完整副词连词，不完整代词</span></a>
-      <a class="sum-row" href="#s10-3"><span class="sum-sec">三．语序</span><span class="sum-core">永远陈述语序</span><span class="sum-kw">what his name is</span></a>
-      <a class="sum-row" href="#s10-4"><span class="sum-sec">四．时态</span><span class="sum-core">主过从过、主现从任意</span><span class="sum-kw">真理永远现在时</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">分类与 it 占位</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="常考">★★</span><b>把从句换成一个名词定类型</b><span class="sum-sep">—</span>按位置分主、宾、表、同位四类；形式主语 <span class="en">It is/was + adj./n. + that…</span>、<span class="en">It is said that…</span>；形式宾语 <span class="en">think/find + it + adj. + 宾语从句</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>The reason why … is that …</b><span class="sum-sep">—</span>……的原因是……；why 引导定语从句修饰 reason，that 引导表语从句，不能互换、不能写 because。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>同位语从句 vs 定语从句</b><span class="sum-sep">—</span>同位语解释抽象名词（news / fact / idea / hope）内容，that + 完整句子、不能省略；定语 that + 不完整句子、作宾语可省。判定同位语后连词直接选 that。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>同位语从句 that + 完整句且不能省，定语从句 that + 不完整句作宾语可省。</li>
-        <li>if 不能放句首、介词后、表语/同位语从句，也不能接 or not / to do，这些都用 whether。</li>
-        <li>what 要在从句里作主语或宾语，that 不作任何成分：缺主语用 What，句子完整用 that。</li>
-        <li>The reason why…is that… 两个连词不能换、不能写 because。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">连接词（考点核心）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>3 连 4 副 5 代</b><span class="sum-sep">—</span>3 个单纯连接词 <span class="en">that/whether/if</span>（+完整句、不作成分）；4 个连接副词 <span class="en">when/where/why/how</span>（+完整句、作状语）；5 组连接代词 <span class="en">who/whom/which/whose/what</span>（+不完整句、作主宾表定语）。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>选词两步</b><span class="sum-sep">—</span>① 看从句是否完整：不完整用连接代词，完整用连接副词或单纯连接词 ② 代入连词翻译定含义。what 要在从句里作主语或宾语，that 不作任何成分。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>只能用 whether 五种</b><span class="sum-sep">—</span>① 句首 ② 介词之后 ③ 表语从句和同位语从句 ④ whether…or (not) ⑤ whether + to do。if 地盘最小，两者同时出现优先 whether。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>what / how 表「多么」</b><span class="sum-sep">—</span><span class="en">what + a/an + adj. + 单数名词</span>（对应 such）；<span class="en">how + adj./adv.</span>、<span class="en">how + adj. + a/an + 单数名词</span>（对应 so）。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">语序与时态</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>永远陈述语序</b><span class="sum-sep">—</span>主语 + 谓语，不用倒装疑问语序：<span class="en">I don't know what his name is.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>主现从任意，主过从过</b><span class="sum-sep">—</span>主句一般现在时，从句任意时态；主句一般过去时，从句用过去的某一个时态。客观真理例外，永远现在时：<span class="en">He said that light travels faster than sound.</span></li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -9222,20 +9338,31 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>虚拟语气 = 和事实相反或委婉建议，动词形式「倒退」：if 条件句套时态倒退表，建议要求命令套 (should) do，wish/as if/would rather/It is time 套各自的表。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s11-0"><span class="sum-sec">虚拟语气总论</span><span class="sum-core">陈述/祈使/虚拟三种语气</span><span class="sum-kw">If I were… 是虚拟信号</span></a>
-      <a class="sum-row" href="#s11-1"><span class="sum-sec">一．if 非真实条件句</span><span class="sum-core">时态倒退、混合、倒装、含蓄虚拟</span><span class="sum-kw">did/were；had done；Were I…；but for</span></a>
-      <a class="sum-row" href="#s11-2"><span class="sum-sec">二．(should) do 句型</span><span class="sum-core">2 命令 4 建议 5 要求；It is adj. that…</span><span class="sum-kw">(should) do/be done；in case/lest</span></a>
-      <a class="sum-row" href="#s11-3"><span class="sum-sec">三．其他用法</span><span class="sum-core">wish 三档、would rather 两档、It is time</span><span class="sum-kw">did / had done / would do</span></a>
-      <a class="sum-row" href="#s11-4"><span class="sum-sec">课堂练习</span><span class="sum-core">按信号分类刷题</span><span class="sum-kw">先定时间再套表</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">if 非真实条件句（时态倒退表）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>对现在 / 对过去 / 对将来</b><span class="sum-sep">—</span>现在：if 从句 did、be 一律 were，主句 <span class="en">would/should/might/could do</span>；过去：if 从句 had done，主句 <span class="en">would…have done</span>；将来：if 从句 did/were、were to do、should do 三种都可以。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>混合虚拟各管各的</b><span class="sum-sep">—</span>从句和主句虚拟时间不一致，各按自己的时间：过去的因 <span class="en">hadn't eaten</span> + 现在的果 <span class="en">wouldn't be overweight now</span>，不要两边套同一时间。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>虚拟倒装只倒从句</b><span class="sum-sep">—</span>去掉 if，提前 were/had/should，not 不提前留在主语后：<span class="en">Were I a boy…</span> / <span class="en">Had it not rained…</span> / <span class="en">Should I win…</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>含蓄虚拟标志词</b><span class="sum-sep">—</span><span class="en">but for + 名词、but that + 句子、without、otherwise、or</span>；先在心里换成 if 从句再判断。真实条件主将从现，判断看动词形式不看 if。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>真实条件句主将从现，虚拟主句才用 would；判断看动词形式不看 if。</li>
-        <li>混合虚拟各管各的：过去的因 had done、现在的结果 would be，不要两边套同一时间。</li>
-        <li>suggest/insist 表「表明/坚持认为」不用虚拟；It is time that 后 should 不能省略。</li>
-        <li>if only 要是……就好了，only if 只要，词序别看反。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">(should) do 句型</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>2 命令、4 建议、5 要求</b><span class="sum-sep">—</span>命令 order/command；建议 suggest/advise/propose/recommend；要求 insist/require/request/desire/demand。后面 that 从句用 <span class="en">(should) do/be done</span>，名词形式同样。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>suggest / insist 双义</b><span class="sum-sep">—</span>表「建议、坚持要求」用虚拟；表「表明、暗示」「坚持认为」不用虚拟，用本身时态；主语是物时 suggested 多半是「表明」。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>It is + 常考形容词 + that</b><span class="sum-sep">—</span><span class="en">important / necessary / essential / vital / crucial / urgent / strange / natural</span> 后面直接 (should) do；<span class="en">in case</span> 以防后面同样用 (should) do。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">其他虚拟形式</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>wish 三档</b><span class="sum-sep">—</span>对现在 did/were、对过去 had done、对将来 would/could/might do。<span class="en">if only</span> 要是……就好了同理；<span class="en">only if</span> 是只要，词序别看反。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>would rather 两档</b><span class="sum-sep">—</span>对现在、将来 did/were；对过去 had done：<span class="en">I'd rather you stayed here now.</span> / <span class="en">I'd rather you had told me yesterday.</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>It is (high) time that …</b><span class="sum-sep">—</span>后面用 did 或 should do，这里的 should 不能省略：<span class="en">It is high time that we had / should have a rest.</span></li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -9719,21 +9846,33 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>倒装就是谓语跑到主语前面：全倒谓语全部提前（方位词/地点短语在句首），半倒只提前情助 be（否定词、only、so/such、So/Neither 在句首）；强调句用 It is/was…that…框出被强调部分。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s12-0"><span class="sum-sec">一二．概念与分类</span><span class="sum-core">全倒谓语全部、半倒情助 be；以半倒为主</span><span class="sum-kw">Here comes… / Never have I…</span></a>
-      <a class="sum-row" href="#s12-1"><span class="sum-sec">（一）完全倒装</span><span class="sum-core">方位副词、地点介词短语在句首；There be</span><span class="sum-kw">人称代词不倒</span></a>
-      <a class="sum-row" href="#s12-2"><span class="sum-sec">（二）否定词半倒</span><span class="sum-core">否定词/绝不短语在句首；三个相关句型</span><span class="sum-kw">not until 主倒从不倒；一 had 就 did</span></a>
-      <a class="sum-row" href="#s12-3"><span class="sum-sec">only / so/such</span><span class="sum-core">only+状语、so/such+修饰部分在句首半倒</span><span class="sum-kw">so 副词 such 形容词</span></a>
-      <a class="sum-row" href="#s12-4"><span class="sum-sec">So/Neither、as/though</span><span class="sum-core">也倒的确不倒；as 形式倒装</span><span class="sum-kw">So can I / So he did；Young as she is</span></a>
-      <a class="sum-row" href="#s12-5"><span class="sum-sec">强调句</span><span class="sum-core">It is/was…that…，不能强调谓语</span><span class="sum-kw">去掉框架拼回原句</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">全倒与半倒</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>先分类型</b><span class="sum-sep">—</span>全倒：谓语全部 + 主语 <span class="en">Here comes the bus.</span>；半倒：只提前情、助、be，实义动词留在主语后 <span class="en">Never have I seen such a wonderful performance.</span> 一般疑问句就是半倒装。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>全倒两个触发 + 代词不倒</b><span class="sum-sep">—</span>① 方位副词在句首（here/there、up/down/out/away）② 地点介词短语在句首：<span class="en">East of the town lies a beautiful lake.</span> 主语是人称代词不倒：<span class="en">Here they come.</span> 这条只针对全倒。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>There be 是全倒装</b><span class="sum-sep">—</span>真正主语在 be 之后，就近原则；be 可换 exist/lie/stand/appear/remain；<span class="en">there have/has</span> 不存在。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>全倒主语是人称代词不倒（Here they come），半倒不受这条影响。</li>
-        <li>句首包括紧跟连词之后：and never、so under no circumstances 都要倒装。</li>
-        <li>not only…but also 连接句子前倒后不倒，连接两个主语遵循就近原则。</li>
-        <li>强调句 vs 定语从句：in the room that 是强调，the room where 是定语。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">半倒触发词</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>否定词在句首</b><span class="sum-sep">—</span><span class="en">never / hardly / rarely / seldom / scarcely / little / few / nowhere</span>，加「绝不」短语认准 no：<span class="en">in no way / by no means / on no account / under no circumstances</span>。句首包括紧跟连词之后：and never 也要倒装。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>not until / not only / 三胞胎</b><span class="sum-sep">—</span><span class="en">Not until then did he know…</span> 主倒从不倒；not only 连接句子前倒后不倒，连接两个主语遵循就近原则不倒装；<span class="en">hardly…when… = no sooner…than…</span> 一 had 就 did。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>only + 状语在句首</b><span class="sum-sep">—</span>only + 副词/介词短语/状语从句才倒装，主倒从不倒：<span class="en">Only then did he know the truth.</span> only 修饰主语不倒装。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>so/such + 修饰部分在句首</b><span class="sum-sep">—</span>主倒从不倒：<span class="en">So fast does the thief run that…</span>、<span class="en">Such a clever boy is he that…</span> so 是副词、such 是形容词的搭配照第三章。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>So/Neither：也倒、的确不倒</b><span class="sum-sep">—</span>对象不同表「也」倒装：<span class="en">So can I.</span> / <span class="en">Neither did I.</span>；同一人表「的确」不倒装：<span class="en">So he did.</span> 两种情况及以上用 <span class="en">So it is/was with sb.</span></li>
+        <li><span class="sum-stars" title="常考">★★</span><b>as/though 形式倒装</b><span class="sum-sep">—</span><span class="en">n./v./adj./adv. + as/though + 主语 + 谓语</span>，只提前表语部分，主谓不倒：<span class="en">Young as she is…</span> 修饰名词省略冠词。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">强调句</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>结构与判断法</b><span class="sum-sep">—</span><span class="en">It is/was + 被强调部分 + that/who + 剩余部分</span>，译「正是」；that 万能，who 只能指人，不能强调谓语。去掉 It is/was…that，剩余能拼成完整句子就是强调句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>It was not until … that …</b><span class="sum-sep">—</span>直到……才……，与 not until 倒装句互换。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>与定语/主语从句区分</b><span class="sum-sep">—</span><span class="en">It was the room where…</span> 是定语从句，<span class="en">It was in the room that…</span> 是强调句；<span class="en">It is obvious/known that…</span> 是主语从句，拼不回完整句子。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -10344,21 +10483,37 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>前半章反义疑问句抓四种特殊情况；后半章状语从句按功能分九类，连词按意思选，贯穿主将从现、虚拟、倒装、省略四条线。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s13-0"><span class="sum-sec">反义疑问句</span><span class="sum-core">前肯后否 + 四种特殊情况</span><span class="sum-kw">never…does he；let's…shall we；I don't think…are you</span></a>
-      <a class="sum-row" href="#s13-1"><span class="sum-sec">（一）时间（二）地点</span><span class="sum-core">when/while/as、since、until、一……就……；where</span><span class="sum-kw">It has been…since…；not…until…</span></a>
-      <a class="sum-row" href="#s13-2"><span class="sum-sec">（三）原因（四）目的（五）结果</span><span class="sum-core">because/so that/so…that 三组区分</span><span class="sum-kw">because of + 名词；in case (should) do</span></a>
-      <a class="sum-row" href="#s13-3"><span class="sum-sec">（六）让步（七）条件</span><span class="sum-core">although 不连 but；no matter 只作状语；if 主将从现</span><span class="sum-kw">whatever/however；only if / if only</span></a>
-      <a class="sum-row" href="#s13-4"><span class="sum-sec">（八）方式（九）比较</span><span class="sum-core">as/as if；as…as/than/倍数；主将从现与省略</span><span class="sum-kw">倍数在前面；省略看主被动</span></a>
-      <a class="sum-row" href="#s13-5"><span class="sum-sec">练习题</span><span class="sum-core">真题与课堂练习按类型刷</span><span class="sum-kw">先判类型再选连词</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">反义疑问句四种特殊情况</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>否定意义词</b><span class="sum-sep">—</span>陈述句含 <span class="en">never / hardly / seldom / little / few / neither</span>，疑问部分用肯定：<span class="en">He never smokes, does he?</span> 普通句前肯后否、前否后肯。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>must 三种</b><span class="sum-sep">—</span>必须借 need：<span class="en">needn't you?</span>；一定看 must 后面的词：<span class="en">must be a thief, isn't he?</span>；must have done 有过去时间词借 did、没有借 have/has。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>祈使句</b><span class="sum-sep">—</span>一般用 <span class="en">will you?</span>；let's 开头用 <span class="en">shall we?</span>；let us 仍是 will you。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>I think 类看从句</b><span class="sum-sep">—</span>主语 I/we + 一般现在时 + think/believe/suppose 时看从句，否定转移：<span class="en">I don't think that you are right, are you?</span> 其他主从复合句一般看主句。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>陈述句有 never/hardly/few 等否定词，疑问部分用肯定；must 三种情况分别借 need、看后词、看时间词。</li>
-        <li>because 不能和 so 连用；so that 表目的不能放句首，in order that 可以。</li>
-        <li>no matter + 疑问词只能引导状语从句，whatever 还能引导宾语从句。</li>
-        <li>where 前有没有先行词决定是状语、定语还是宾语从句。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">状语从句高频辨析</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>when / while / as</b><span class="sum-sep">—</span>when 短暂延续动词都可；while 只能延续性动词、通常配进行时；as 一边……一边、随着。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>一……就……两组</b><span class="sum-sep">—</span><span class="en">as soon as = the moment/minute/instant</span>；<span class="en">hardly/scarcely…when…、no sooner…than…</span> 一 had 就 did。<span class="en">not…until…</span> 可变 not until 倒装和 It was not until 强调句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>where 三种从句</b><span class="sum-sep">—</span>没有先行词修饰动词是地点状语从句；前面有先行词是定语从句（where = in which）；作 know 的宾语是宾语从句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>because 与 because of</b><span class="sum-sep">—</span>because + 句子，because of + 名词 = due to = owing to = thanks to；because 不能和 so 连用。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>目的与结果</b><span class="sum-sep">—</span><span class="en">so that</span> 表目的不能放句首，<span class="en">in order that</span> 可以；<span class="en">in case / for fear that / lest</span> 以防，从句用 (should) do；so/such…that 结果 that + 完整句，so/such…as 定语 as + 不完整句。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>although 不能配 but</b><span class="sum-sep">—</span>although/though/as 虽然不能和 but 连用；despite / in spite of 是介词后跟名词。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>疑问词 + ever = no matter + 疑问词</b><span class="sum-sep">—</span><span class="en">whatever/whoever/however</span> 无论……；no matter 只能引导状语从句，whatever 还能引导宾语从句。whatever 后跟名词，however 后跟形容词副词。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>only if 与 if only</b><span class="sum-sep">—</span>only if 只要，句首主句半倒装；if only 要是……就好了，后面虚拟语气。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>as if 看真假</b><span class="sum-sep">—</span>与事实不符用虚拟（现在 did/were、过去 had done）；有可能发生不用虚拟：<span class="en">It looks as if it is going to rain.</span></li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">贯穿全章的三条线</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>主将从现</b><span class="sum-sep">—</span>时间、条件、让步从句：主句一般将来时，从句一般现在时表将来；主情从现、主祈从现同理。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>省略看主被动</b><span class="sum-sep">—</span>主从句主语一致或从句主语为 it，且谓语含 be 时，省略主语 + be：<span class="en">When walking… / When asked… / If possible…</span> 主语主动做用 doing，被动用 done。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>倍数表达复习</b><span class="sum-sep">—</span>倍数在前面：倍数 + as…as、倍数 + 比较级 + than、倍数 + the size/weight of。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
@@ -11049,24 +11204,41 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 <div class="summary">
     <h3>本章速记<span class="sum-tag">考点提示 · 新增</span></h3>
     <p class="sum-line"><b>本章一条线</b>非谓语 = 不能作谓语的动词形式，三种方向 to do 将来目的、doing 主动进行、done 被动完成；按成分逐个学主、表、宾、补、定、状和独立主格，做题分固定搭配与逻辑分析两种。</p>
-    <div class="sum-rows">
-      <a class="sum-row" href="#s14-0"><span class="sum-sec">含义形式功能</span><span class="sum-core">一个句子一个谓；三形式记方向；功能总表</span><span class="sum-kw">to do / doing / done</span></a>
-      <a class="sum-row" href="#s14-1"><span class="sum-sec">1 主语 2 表语</span><span class="sum-core">it 形式主语四句型；remain 表语</span><span class="sum-kw">of 形容人 for 形容物；remain to be done</span></a>
-      <a class="sum-row" href="#s14-2"><span class="sum-sec">3 宾语（上）</span><span class="sum-core">v. + to do 动词表；疑问词 + to do</span><span class="sum-kw">but 前有 do 后无 to</span></a>
-      <a class="sum-row" href="#s14-3"><span class="sum-sec">形式宾语/doing 宾语</span><span class="sum-core">it 形式宾语高频；v.+doing 口诀；介词 to + doing</span><span class="sum-kw">find it necessary to do；look forward to doing</span></a>
-      <a class="sum-row" href="#s14-4"><span class="sum-sec">既能 to do 又能 doing</span><span class="sum-core">to do 还没做，doing 做过正在做</span><span class="sum-kw">forget to do/doing；can't help doing</span></a>
-      <a class="sum-row" href="#s14-5"><span class="sum-sec">4 补语（重点）</span><span class="sum-core">感官使役宾补，主动省 to 被动还原</span><span class="sum-kw">吾看三室两厅一感觉</span></a>
-      <a class="sum-row" href="#s14-6"><span class="sum-sec">5 定语（重点）</span><span class="sum-core">后置定语五形式，先主被动再状态</span><span class="sum-kw">to be done 将来被动；being done 被动进行</span></a>
-      <a class="sum-row" href="#s14-7"><span class="sum-sec">6 状语（重点）</span><span class="sum-core">不定式目的结果；分词替代状语从句</span><span class="sum-kw">逻辑主语 = 句子主语；having done 在先</span></a>
-      <a class="sum-row" href="#s14-8"><span class="sum-sec">7 独立主格/总结</span><span class="sum-core">自带逻辑主语；两种题型收束全章</span><span class="sum-kw">固定搭配背多分，逻辑分析找主语</span></a>
+    <p class="sum-note">只挑本章重要、可能会考的重点，快速再记一遍；每节全部知识点在各节末尾的「本节速记」。★★★ 必记，★★ 常考。</p>
+    <div class="sum-group">
+      <h4 class="sum-group-title">总原则</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>一个句子一个谓</b><span class="sum-sep">—</span>两个谓语连成对，没有连词用非谓语；<span class="en">be to do / be doing / be done</span> 是谓语不是非谓语；否定是 <span class="en">not + 非谓语</span>。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>三种形式记方向</b><span class="sum-sep">—</span><span class="en">to do</span> 表目的、将来；<span class="en">doing</span> 表主动、进行；<span class="en">done</span> 表被动、完成。主被动永远看非谓语和逻辑主语的关系。</li>
+      </ol>
     </div>
-    <div class="sum-traps"><b>易错对比</b>
-      <ul>
-        <li>be to do / be doing / be done 是谓语不是非谓语；非谓语否定是 not + 非谓语。</li>
-        <li>介词 to 短语后接 doing 不接 to do：look forward to hearing、be used to doing。</li>
-        <li>感官使役主动省 to、被动还原 to；get sb. to do 不省略，advise sb. to do 不用 suggest。</li>
-        <li>分词作状语逻辑主语必须与句子主语一致，逗号前自带名词主语的是独立主格。</li>
-      </ul>
+    <div class="sum-group">
+      <h4 class="sum-group-title">作主语、表语、宾语（固定搭配背多分）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>it 形式主语四句型</b><span class="sum-sep">—</span><span class="en">It is + adj. + (for/of sb.) to do</span>、<span class="en">It is + n. + to do</span>、<span class="en">It took sb. 时间 to do</span>、<span class="en">It is no use doing</span>。of 前形容词形容人，for 前形容词形容物。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>v. + to do / v. + doing 靠背表</b><span class="sum-sep">—</span>to do 组：want、hope、decide、manage、refuse、afford、expect 等；doing 口诀：避免错过建议原谅、享受冒险承认想象、否认感激逃避推迟、允许考虑禁止讨论、保持介意完成练习。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>介词 to 后接 doing</b><span class="sum-sep">—</span><span class="en">look forward to、object to、pay attention to、be used to、devote oneself to、lead to、key to</span> 全接 doing 不接 to do。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>形式宾语 it（高频）</b><span class="sum-sep">—</span><span class="en">find / think / feel / consider / believe / make + it + adj./n. + to do</span>：<span class="en">I find it necessary to learn…</span></li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>既能 to do 也能 doing 看做了没有</b><span class="sum-sep">—</span><span class="en">forget/remember + to do</span> 还没做，<span class="en">+ doing</span> 做过；stop to do 停下来去做另一件，stop doing 停止正在做的。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>but 前有 do 后无 to</b><span class="sum-sep">—</span><span class="en">have no choice but to do</span> = <span class="en">have nothing to do but do</span>，只差一个 to。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">作补语：感官使役（重点）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>口诀「吾看三室两厅一感觉」</b><span class="sum-sep">—</span>看 watch/see/observe/notice，使役 make/let/have，听 hear/listen to，感觉 feel。宾补 do（省 to）主动全过程、doing 主动正在进行、done 被动。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>主动省 to，被动还原 to</b><span class="sum-sep">—</span><span class="en">He was seen to leave.</span> / <span class="en">The workers were made to work overtime.</span> 但 <span class="en">get sb. to do</span> 不省略；<span class="en">have sb. doing</span> 可以，make/let 没有此用法。</li>
+      </ol>
+    </div>
+    <div class="sum-group">
+      <h4 class="sum-group-title">作定语、状语（逻辑分析）</h4>
+      <ol class="sum-list">
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>后置定语两步</b><span class="sum-sep">—</span>① 判断与前面名词主被动：被动在 done / to be done / being done 里选，主动 doing ② 判断状态将来/进行/完成。完成式一般不作定语，别选 having done。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>to do 固定结构</b><span class="sum-sep">—</span>名词前有序数词、最高级、the only/the very、不定代词时一般用 to do：<span class="en">the first woman to win</span>、<span class="en">something to drink</span>；抽象名词 ability/plan/way/time 后接 to do。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>分词作状语三步</b><span class="sum-sep">—</span>① 选项有 to do 先考虑目的状语 ② 逻辑主语 = 句子主语，判断主被动 ③ <span class="en">having done / having been done</span> 强调在谓语之前。</li>
+        <li><span class="sum-stars" title="常考">★★</span><b>形容词化 done 别选 doing</b><span class="sum-sep">—</span><span class="en">Lost in thought / Located in / Absorbed in / Seated / Faced with / Dressed in</span> 去 be 剩 done，别按主动选 doing。</li>
+        <li><span class="sum-stars" title="必记重点">★★★</span><b>独立主格自带主语</b><span class="sum-sep">—</span>普通分词逻辑主语 = 主句主语；独立主格自带名词/代词主语，用逗号隔开：<span class="en">The rain having stopped, we went out.</span> with/without + 逻辑主语是常见变体。</li>
+      </ol>
     </div>
   </div>
 <div class="exam-card">
