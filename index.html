@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>专升本英语知识点 · 全十四章 + 进阶专题·阅读/翻译/写作/听力</title>
+<title>专升本英语知识点 · 第一部分·基础语法（全十四章）+ 第二部分·进阶专题（阅读/翻译/写作/听力）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://translate.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://transmart.qq.com" crossorigin>
@@ -118,10 +118,10 @@ nav .chap-title{display:flex;align-items:baseline;gap:8px;font-weight:700;font-s
   padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
 nav .chap-title .no{font-family:"Source Serif 4",Georgia,serif;color:var(--accent);font-size:17px;font-weight:600}
 nav .chap-title:hover{background:var(--line2)}
-nav ul{list-style:none;margin:2px 0 0;padding:0 0 0 34px;border-left:1px solid var(--line);margin-left:17px}
-nav li a{display:block;padding:5px 10px;font-size:14px;color:var(--ink2);text-decoration:none;border-radius:7px;line-height:1.5}
+nav ul{list-style:none;margin:2px 0 6px 20px;padding:0 0 0 8px;border-left:1.5px solid var(--line)}
+nav li a{display:block;padding:5px 8px;font-size:13.5px;color:var(--ink2);text-decoration:none;border-radius:7px;line-height:1.5}
 nav li a:hover{color:var(--ink);background:var(--line2)}
-nav li a.active{color:var(--accent-ink);background:var(--accent-soft);font-weight:600}
+nav li a.active{color:var(--accent-ink);background:var(--accent-soft);font-weight:700}
 .side-tools{display:flex;gap:8px;margin-top:24px}
 .side-tools button{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel);
   font-size:13.5px;color:var(--ink2);min-height:38px}
@@ -651,12 +651,55 @@ section.topic .exam-card{content-visibility:auto;contain-intrinsic-size:auto 270
     content-visibility:visible;contain-intrinsic-size:none}
 }
 
-/* ---------- 进阶专题：三级目录 + 阅读段落 ---------- */
-nav .nav-group{margin:26px 0 8px;padding:10px 10px 0;border-top:2px solid var(--ink);
-  font-family:"Noto Serif SC",serif;font-size:17px;font-weight:900;letter-spacing:.06em}
-nav .nav-group .sub{display:block;font-family:inherit;font-size:12.5px;font-weight:400;
-  color:var(--ink3);letter-spacing:0;margin-top:2px}
-nav .chap.adv-chap .chap-title .no{font-size:13px;letter-spacing:.08em;white-space:nowrap}
+/* ---------- 目录三级：一级部分 / 二级章节 / 三级小节 ----------
+   Indent steps are deliberately large so the level is obvious at a
+   glance: part title text at 12px, chapter title text at ~28px
+   (12px guide offset + 8px body padding + 8px title padding), section
+   text at ~56px (chapter offset + 20px list offset + guide + padding).
+   Level 1 is a bordered block (soft-filled when open), level 2 is bold
+   ink with an accent number, level 3 is smaller and lighter. Guide
+   lines run down each level; the open level's line takes its colour
+   (accent for 第一部分， teal for 第二部分）. Same rules drive the
+   desktop sidebar and the phone drawer (it is the same <aside>). */
+nav .part{margin:0 0 14px}
+nav .part-title{display:flex;align-items:center;width:100%;text-align:left;position:relative;
+  min-height:54px;padding:9px 44px 9px 12px;border:1.5px solid var(--ink);border-radius:11px;
+  background:var(--panel);color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav .part-title:hover{border-color:var(--accent)}
+nav .part.adv-part .part-title:hover{border-color:var(--teal)}
+nav .part.open>.part-title{background:var(--accent-soft);border-color:var(--accent)}
+nav .part.adv-part.open>.part-title{background:var(--teal-soft);border-color:var(--teal)}
+nav .part-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+nav .part-no{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent-ink);white-space:nowrap}
+nav .part.adv-part .part-no{color:var(--teal)}
+nav .part-name{font-family:"Noto Serif SC",serif;font-size:17.5px;font-weight:900;letter-spacing:.04em;line-height:1.35}
+nav .part-sub{display:block;font-size:12px;font-weight:400;color:var(--ink3);line-height:1.5;margin-top:1px}
+nav .part-chev{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--ink3);transition:transform .18s ease}
+nav .part.open>.part-title .part-chev{transform:translateY(-50%) rotate(90deg);color:var(--accent-ink)}
+nav .part.adv-part.open>.part-title .part-chev{color:var(--teal)}
+nav .part-body{display:none;margin:6px 0 2px 12px;padding-left:8px;border-left:2px solid var(--line)}
+nav .part.open>.part-body{display:block;border-left-color:var(--accent)}
+nav .part.adv-part.open>.part-body{border-left-color:var(--teal)}
+nav .part .chap{margin-bottom:4px}
+nav .part .chap-title{padding:8px 46px 8px 8px;font-size:15px}
+nav .part .chap.open>ul{border-left-color:var(--accent)}
+nav .part .chap.adv-chap.open>ul{border-left-color:var(--teal)}
+nav .part .chap.adv-chap.open>.chap-title{color:var(--teal)}
+nav .chap.adv-chap .chap-title .no{font-size:13px;letter-spacing:.08em;white-space:nowrap;color:var(--teal)}
+nav .chap.adv-chap .chap-toggle:hover{color:var(--teal)}
+nav .chap.adv-chap.open .chap-toggle{color:var(--teal)}
+/* current reading position, visible even if that chapter is folded */
+nav .chap:has(li a.active)>.chap-title{color:var(--accent-ink);background:var(--accent-soft)}
+nav .chap.adv-chap:has(li a.active)>.chap-title{color:var(--teal);background:var(--teal-soft)}
+nav .chap.adv-chap li a.active{color:var(--teal);background:var(--teal-soft)}
+nav .part:has(li a.active)>.part-title{box-shadow:inset 0 0 0 1.5px var(--accent)}
+nav .part.adv-part:has(li a.active)>.part-title{box-shadow:inset 0 0 0 1.5px var(--teal)}
+@media (max-width:1240px),(max-width:1440px) and (pointer:coarse){
+  nav .part-title{min-height:58px;padding-top:11px;padding-bottom:11px}
+  nav .part .chap-title{padding:10px 48px 10px 8px}
+  nav li a{padding:9px 8px;font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){nav .part-chev{transition:none}}
 .passage{margin:14px 0;padding:16px 20px;background:var(--panel);border:1px solid var(--line);
   border-radius:var(--radius);content-visibility:auto;contain-intrinsic-size:auto 220px}
 .passage p{margin:0;line-height:1.85}
@@ -700,20 +743,23 @@ details.transcript .ex{margin:6px 0}
 <aside id="sidebar" aria-label="章节目录">
   <div class="brand">
     <div class="kicker">2027 专升本 · 大学英语</div>
-    <h1>基础语法知识点</h1>
-    <p>全十四章网页版：名词与冠词、代词与数词、形容词与副词、介词、动词与情态动词、句子成分、时态与语态、主谓一致、定语从句、名词性从句、虚拟语气、倒装与强调句、反义疑问句与状语从句、非谓语动词；另有进阶专题·阅读、翻译、写作、听力概述</p>
+    <h1>英语知识点</h1>
+    <p><b>第一部分·基础语法</b>全十四章：名词与冠词、代词与数词、形容词与副词、介词、动词与情态动词、句子成分、时态与语态、主谓一致、定语从句、名词性从句、虚拟语气、倒装与强调句、反义疑问句与状语从句、非谓语动词；<b>第二部分·进阶专题</b>：阅读、翻译、写作、听力概述</p>
   </div>
   <div class="dict-search">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="dict-input" type="search" placeholder="查单词，如 knowledge" autocomplete="off">
   </div>
-  <p class="hint"><b>点词查义：</b>点正文里任意英文单词，或选中短语、整句，会自动美音朗读并弹出释义；点空白处关闭。也可以在上面搜索框直接查。<b>目录默认收缩</b>，点章节或右侧箭头逐级展开，读到哪章目录会自动展开到哪章。<b>左侧导航栏</b>右边缘有一条竖线，拖它可以调宽；拖到最左可以收起，收起后正文居中，点「目录」再展开。</p>
+  <p class="hint"><b>点词查义：</b>点正文里任意英文单词，或选中短语、整句，会自动美音朗读并弹出释义；点空白处关闭。也可以在上面搜索框直接查。<b>目录分三级、默认收缩</b>：一级是「第一部分·基础语法 / 第二部分·进阶专题」，二级是每章（或阅读、翻译等专题），三级是每章的小节。点一级展开章节，再点章节展开小节；读到哪章，目录会自动展开到哪章。<b>左侧导航栏</b>右边缘有一条竖线，拖它可以调宽；拖到最左可以收起，收起后正文居中，点「目录」再展开。</p>
   <div class="voice-settings">
     <div class="vs-row"><span>点词自动朗读</span><button type="button" id="auto-read-switch" class="switch on" role="switch" aria-checked="true" aria-label="点词自动朗读"><span></span></button></div>
     <p class="vs-hint" id="voice-hint" hidden></p>
     <button type="button" class="exam-toggle-btn side-exam-btn" aria-pressed="false">只看考点</button>
   </div>
   <nav id="side-nav">
+    <div class="part">
+      <button type="button" class="part-title" aria-expanded="false" aria-controls="part-body-1"><span class="part-text"><span class="part-head"><span class="part-no">第一部分</span><span class="part-name">基础语法</span></span><span class="part-sub">全十四章 · 从名词与冠词到非谓语动词</span></span><svg class="part-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="part-body" id="part-body-1">
     <div class="chap">
       <a class="chap-title" href="#ch1"><span class="no">01</span>名词与冠词</a>
       <ul>
@@ -893,7 +939,11 @@ details.transcript .ex{margin:6px 0}
         <li><a href="#s14-8">7. 独立主格结构 · 非谓语做题总结</a></li>
       </ul>
     </div>
-    <div class="nav-group">进阶专题<span class="sub">阅读、翻译、写作、听力概述；语法无概述，只在题库</span></div>
+      </div>
+    </div>
+    <div class="part adv-part">
+      <button type="button" class="part-title" aria-expanded="false" aria-controls="part-body-2"><span class="part-text"><span class="part-head"><span class="part-no">第二部分</span><span class="part-name">进阶专题</span></span><span class="part-sub">阅读、翻译、写作、听力概述；语法无概述，只在题库</span></span><svg class="part-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="part-body" id="part-body-2">
     <div class="chap adv-chap">
       <a class="chap-title" href="#adv-reading"><span class="no">阅读</span>阅读概述</a>
       <ul>
@@ -959,6 +1009,8 @@ details.transcript .ex{margin:6px 0}
         <li><a href="#adv-l-13">判断对错题（Section C）与做题要点总结</a></li>
       </ul>
     </div>
+      </div>
+    </div>
   </nav>
   <div class="side-tools">
     <button id="font-dec" type="button">字号 −</button>
@@ -982,7 +1034,7 @@ details.transcript .ex{margin:6px 0}
     </div>
   </div>
   <nav>
-    <a href="#ch1">01 名词与冠词</a><a href="#ch2">02 代词与数词</a><a href="#ch3">03 形容词与副词</a><a href="#ch4">04 介词</a><a href="#ch5">05 动词与情态动词</a><a href="#ch6">06 句子成分</a><a href="#ch7">07 时态与语态</a><a href="#ch8">08 主谓一致</a><a href="#ch9">09 定语从句</a><a href="#ch10">10 名词性从句</a><a href="#ch11">11 虚拟语气</a><a href="#ch12">12 倒装与强调句</a><a href="#ch13">13 反义疑问句与状语从句</a><a href="#ch14">14 非谓语动词</a><a href="#adv-reading">进阶专题·阅读</a><a href="#adv-translation">进阶专题·翻译</a><a href="#adv-writing">进阶专题·写作</a><a href="#adv-listening">进阶专题·听力</a>
+    <a href="#ch1">01 名词与冠词</a><a href="#ch2">02 代词与数词</a><a href="#ch3">03 形容词与副词</a><a href="#ch4">04 介词</a><a href="#ch5">05 动词与情态动词</a><a href="#ch6">06 句子成分</a><a href="#ch7">07 时态与语态</a><a href="#ch8">08 主谓一致</a><a href="#ch9">09 定语从句</a><a href="#ch10">10 名词性从句</a><a href="#ch11">11 虚拟语气</a><a href="#ch12">12 倒装与强调句</a><a href="#ch13">13 反义疑问句与状语从句</a><a href="#ch14">14 非谓语动词</a><a href="#adv-reading">第二部分·阅读概述</a><a href="#adv-translation">第二部分·翻译概述</a><a href="#adv-writing">第二部分·写作概述</a><a href="#adv-listening">第二部分·听力概述</a>
   </nav>
 </div>
 <script>
@@ -1178,42 +1230,73 @@ details.transcript .ex{margin:6px 0}
     });
   }
 
-  /* ---------- table of contents: collapsed by default ----------
-     Chapters start collapsed; the chevron (or the chapter title)
-     expands one chapter at a time (accordion). In drawer mode the
-     first tap on a chapter title only expands it, a second tap
-     navigates; on desktop the title expands and navigates together.
-     Scrolling auto-expands the chapter being read (via
-     window.__tocLocate from the main script's scrollspy), unless the
-     reader expanded everything manually or just collapsed that
-     chapter by hand. Refresh restores the collapsed default. */
+  /* ---------- table of contents: three levels, collapsed by default ----------
+     Level 1: 第一部分·基础语法 / 第二部分·进阶专题 (.part, a toggle
+     button). Level 2: the 14 chapters / 4 专题 (.chap). Level 3: each
+     chapter's sections (the <ul>). Everything starts collapsed, so a
+     fresh load (or refresh) shows just the two level-1 rows; tapping a
+     part reveals its chapters, tapping a chapter (title or chevron)
+     reveals its sections, one chapter at a time (accordion across both
+     parts). In drawer mode the first tap on a chapter title only
+     expands it, a second tap navigates; on desktop the title expands
+     and navigates together. Scrolling auto-expands the part + chapter
+     being read (via window.__tocLocate from the main script's
+     scrollspy), unless the reader expanded everything manually or just
+     folded that chapter/part by hand — a hand-folded part stays folded
+     for the chapter being read and reopens when reading moves on. */
   var tocNav=document.getElementById("side-nav");
   var tocChaps=tocNav?Array.prototype.slice.call(tocNav.querySelectorAll(".chap")):[];
-  var tocManualAll=false,tocSuppress=null;
+  var tocParts=tocNav?Array.prototype.slice.call(tocNav.querySelectorAll(".part")):[];
+  var tocManualAll=false,tocSuppress=null,tocSuppressPart=null;
   function tocSetOpen(chap,on){
     chap.classList.toggle("open",!!on);
     var b=chap.querySelector(".chap-toggle");
     if(b)b.setAttribute("aria-expanded",on?"true":"false");
   }
+  function tocPartOf(chap){return chap&&chap.closest?chap.closest(".part"):null}
+  function tocSetPartOpen(part,on){
+    if(!part)return;
+    part.classList.toggle("open",!!on);
+    var t=part.querySelector(".part-title");
+    if(t)t.setAttribute("aria-expanded",on?"true":"false");
+  }
   var tocOnlyChap=null;
   function tocOpenOnly(chap){
     /* scrollspy calls this on every section change while scrolling;
-       skip the class churn when the open chapter is already this one */
-    if(tocOnlyChap===chap&&chap.classList.contains("open"))return;
+       skip the class churn when this chapter is already the open one */
+    var part=tocPartOf(chap);
+    if(tocOnlyChap===chap&&chap.classList.contains("open")&&(!part||part.classList.contains("open")))return;
     tocOnlyChap=chap;
+    tocSetPartOpen(part,true);
     tocChaps.forEach(function(c){tocSetOpen(c,c===chap)});
   }
   function tocExpand(chap){
+    tocSetPartOpen(tocPartOf(chap),true);
     if(tocManualAll)tocSetOpen(chap,true);else tocOpenOnly(chap);
-    tocSuppress=null;
+    tocSuppress=null;tocSuppressPart=null;
   }
+  tocParts.forEach(function(part){
+    var t=part.querySelector(".part-title");
+    if(!t)return;
+    t.addEventListener("click",function(){
+      if(part.classList.contains("open")){
+        tocSetPartOpen(part,false);
+        tocSuppressPart=part;
+      }else{
+        tocSetPartOpen(part,true);
+        if(tocSuppressPart===part)tocSuppressPart=null;
+      }
+    });
+  });
   tocChaps.forEach(function(chap){
     var title=chap.querySelector(".chap-title");
     if(!title)return;
     var btn=document.createElement("button");
     btn.type="button";btn.className="chap-toggle";
     btn.setAttribute("aria-expanded","false");
-    btn.setAttribute("aria-label","展开或收起本章目录");
+    btn.setAttribute("aria-label","展开或收起本章小节目录");
+    var ul=chap.querySelector("ul"),href=title.getAttribute("href")||"";
+    if(ul&&href.charAt(0)==="#"){ul.id="toc-"+href.slice(1);btn.setAttribute("aria-controls",ul.id);}
     btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
     chap.insertBefore(btn,title.nextSibling);
     btn.addEventListener("click",function(){
@@ -1239,14 +1322,16 @@ details.transcript .ex{margin:6px 0}
     tocTools.innerHTML='<span>目录</span><button type="button" class="toc-all-open">展开全部</button><button type="button" class="toc-all-close">收起全部</button>';
     tocNav.insertBefore(tocTools,tocNav.firstChild);
     tocTools.querySelector(".toc-all-open").addEventListener("click",function(){
-      tocManualAll=true;tocSuppress=null;
+      tocManualAll=true;tocSuppress=null;tocSuppressPart=null;
+      tocParts.forEach(function(part){tocSetPartOpen(part,true)});
       tocChaps.forEach(function(c){tocSetOpen(c,true)});
     });
     tocTools.querySelector(".toc-all-close").addEventListener("click",function(){
-      tocManualAll=false;tocSuppress=null;
+      tocManualAll=false;tocSuppress=null;tocSuppressPart=null;
       tocChaps.forEach(function(c){tocSetOpen(c,false)});
+      tocParts.forEach(function(part){tocSetPartOpen(part,false)});
     });
-    /* opened on a #chapter / #section link: expand that chapter */
+    /* opened on a #chapter / #section link: expand its part + chapter */
     var tocHash=(location.hash||"").slice(1);
     if(tocHash){
       var tocLink=tocNav.querySelector('a[href="#'+tocHash+'"]');
@@ -1268,9 +1353,12 @@ details.transcript .ex{margin:6px 0}
       });
     }
     var chap=tocChapBySection[sectionId];
-    if(!chap||chap.classList.contains("open"))return;
+    if(!chap)return;
+    var part=tocPartOf(chap);
+    if(chap.classList.contains("open")&&(!part||part.classList.contains("open")))return;
     if(tocSuppress===chap)return;
-    tocSuppress=null;
+    if(tocSuppressPart===part&&tocOnlyChap===chap)return;
+    tocSuppress=null;tocSuppressPart=null;
     tocOpenOnly(chap);
   };
   window.__sideCtl={
@@ -1285,9 +1373,9 @@ details.transcript .ex{margin:6px 0}
 <div class="article">
 
 <header class="hero">
-  <div class="kicker">基础语法 · 全十四章</div>
+  <div class="kicker">第一部分·基础语法（全十四章）+ 第二部分·进阶专题</div>
   <h2>先把词搞清楚，<br>句子就通了一半</h2>
-  <p>这是讲义全十四章的网页版：内容和讲义一致，练习改成了可以点选自测的形式。遇到不认识的英文，不用切出去查词典——直接点它，或者选中它。十四章之后是进阶专题，已上阅读概述（题型分值、细节/推断/词义/主旨、填空、匹配）、翻译概述（选择翻译例题、段落翻译思路、词法与句法）、写作概述（应用文类型、九类常见错误、连接词、书信格式与三段式模板）和听力概述（题型分值、如何提升听力、对话九大题型、判断对错；例题先点「听原文」听美音朗读再点选），目录里在「进阶专题」下。语法专题没有概述文件，只在题库里。</p>
+  <p>这是讲义全十四章的网页版：内容和讲义一致，练习改成了可以点选自测的形式。遇到不认识的英文，不用切出去查词典——直接点它，或者选中它。十四章之后是第二部分·进阶专题，已上阅读概述（题型分值、细节/推断/词义/主旨、填空、匹配）、翻译概述（选择翻译例题、段落翻译思路、词法与句法）、写作概述（应用文类型、九类常见错误、连接词、书信格式与三段式模板）和听力概述（题型分值、如何提升听力、对话九大题型、判断对错；例题先点「听原文」听美音朗读再点选），目录里在「第二部分·进阶专题」下。语法专题没有概述文件，只在题库里。</p>
   <div class="howto">
     <div><b>点词 / 划词即查</b><span>点任意英文单词，或选中短语、整句，会自动美音朗读，中文释义和音标同时弹出；点空白处关闭。</span></div>
     <div><b>练习自测</b><span>选择题点一下立刻判对错；填空和翻译先想，再点开看答案。</span></div>
@@ -11452,7 +11540,7 @@ details.transcript .ex{margin:6px 0}
 <!-- ================= 进阶专题 · 阅读 ================= -->
 <section class="chapter" id="adv-reading">
   <div class="chap-head">
-    <div class="no">进阶专题 · 阅读</div>
+    <div class="no">第二部分·进阶专题 · 阅读</div>
     <h2>阅读概述</h2>
     <p>阅读共 40 分，是全卷分值最高的一块。这一章按概述课件的顺序讲清四种题型各自怎么认、怎么定位、怎么排除干扰项：先传统阅读（细节、推断、词义、主旨），再阅读填空和匹配阅读。课件里的例题改成了可以点选自测的形式，定位句保留原课件的下划线。课件题型编号从（3）词义直接跳到（5）主旨——态度题并在（2）推断题里一起讲，没有单独的（4），不是漏节。</p>
     <div class="meta">对应课件《阅读概述1》（37 页）与《阅读概述2》（38 页），主讲人 May；封面页与结尾页未收录，重复页只保留一份并在正文注明。</div>
@@ -11741,7 +11829,7 @@ details.transcript .ex{margin:6px 0}
 <!-- ================= 进阶专题 · 翻译 ================= -->
 <section class="chapter" id="adv-translation">
   <div class="chap-head">
-    <div class="no">进阶专题 · 翻译</div>
+    <div class="no">第二部分·进阶专题 · 翻译</div>
     <h2>翻译概述</h2>
     <p>翻译共 25 分，分两块：选择翻译 10 分（汉译英单选，拼语法和搭配），段落翻译 15 分（英译汉，拼拆句和表达）。这一章按概述课件的顺序走：先看选择翻译怎么设错、十道例题逐题拆，再看段落翻译的思路和评分标准，最后是词法（词义、词性转换、增减词）和句法（被动句、从句）两套翻译方法。课件例题改成了点选自测，错误选项的下划线保留原课件标记；have a try 的句子先自己译，再点开对照课件译文。</p>
     <div class="meta">对应课件《翻译概述》（52 页），主讲人 May；封面页（第 1 页）与结尾 THANKS 页（第 52 页）未收录，「实战演练」分隔页（第 4 页）并入例题节标题。课件疑似笔误处原文保留，纠正在考点卡里。</div>
@@ -12040,10 +12128,10 @@ details.transcript .ex{margin:6px 0}
 <!-- ================= 进阶专题 · 写作 ================= -->
 <section class="chapter" id="adv-writing">
   <div class="chap-head">
-    <div class="no">进阶专题 · 写作</div>
+    <div class="no">第二部分·进阶专题 · 写作</div>
     <h2>写作概述</h2>
     <p>写作 20 分、100 字左右的应用文。这一章先讲清考什么（近 10 年通知、建议信最热）、好作文的标准和五条提升 Tips，再逐条拆九类常见语法错误、逻辑连接词、亮点句式、平行结构和标点规范，最后是书信格式、三段式写法与十种信的目的句模板，课后练习 15 句做成点开对照的自测。课件错误句保留原样并标 ✗，订正句标 ✓；疑似笔误原文保留、纠正在考点卡里。</p>
-    <div class="meta">对应课件《写作概述》（47 页，主讲人 May；封面页未收录，总结页与提升 Tips 页内容重复只保留一份并注明）与讲义《书信写作》（4 页）、《写作概述课后练习答案》（2 页）。原定两份概述中另一份与《翻译概述》为同一文件，已在进阶专题·翻译收录，本章不重复。</div>
+    <div class="meta">对应课件《写作概述》（47 页，主讲人 May；封面页未收录，总结页与提升 Tips 页内容重复只保留一份并注明）与讲义《书信写作》（4 页）、《写作概述课后练习答案》（2 页）。原定两份概述中另一份与《翻译概述》为同一文件，已在第二部分·进阶专题·翻译收录，本章不重复。</div>
   </div>
   <div class="exam-list">
     <h3>本章高频考点清单</h3>
@@ -12372,10 +12460,10 @@ details.transcript .ex{margin:6px 0}
 <!-- ================= 进阶专题 · 听力 ================= -->
 <section class="chapter" id="adv-listening">
   <div class="chap-head">
-    <div class="no">进阶专题 · 听力</div>
+    <div class="no">第二部分·进阶专题 · 听力</div>
     <h2>听力概述</h2>
     <p>听力 15 分：Section A 短对话 5 题放 1 遍、Section B 长对话 5 题放 2 遍、Section C 短文判断 5 题放 3 遍。这一章先讲考纲分值和如何提升听力（实力 + 技巧 + 练习、连读失爆弱读、泛听精听），再逐类拆对话九大题型——数字、地点场景、职业身份、人物关系、行动计划、请求建议、观点态度、因果关系、分析推理，最后是 Section C 判断对错注意事项和做题要点总结。课件例题做成先听后选的自测：点「听原文」用美音朗读模拟考试音频，答完展开原文对照；解析带知识点/考点/技巧/搭配。课件疑似笔误原文保留、纠正在标注里。</p>
-    <div class="meta">对应课件《听力概述》上（25 页，主讲人 May）与下（58 页）——两份是同一套课件的上下篇，上篇到数字题例题 3，下篇从地点场景题续到判断对错与总结，封面与 THANKS 页未收录；另有讲义版《第三部分 听力理解》（25 页）与课件内容基本相同，重复部分只保留一份，其独有的题型介绍与备考指南五条已并入听力 1，末尾听力练习 Exercise 1、2 属练习题，归题库不在本章重复。语法专题没有概述文件，知识点页进阶专题二级目录为阅读/翻译/写作/听力，语法只在题库。</div>
+    <div class="meta">对应课件《听力概述》上（25 页，主讲人 May）与下（58 页）——两份是同一套课件的上下篇，上篇到数字题例题 3，下篇从地点场景题续到判断对错与总结，封面与 THANKS 页未收录；另有讲义版《第三部分 听力理解》（25 页）与课件内容基本相同，重复部分只保留一份，其独有的题型介绍与备考指南五条已并入听力 1，末尾听力练习 Exercise 1、2 属练习题，归题库不在本章重复。语法专题没有概述文件，知识点页第二部分·进阶专题的二级目录为阅读/翻译/写作/听力，语法只在题库。</div>
   </div>
   <div class="exam-list">
     <h3>本章高频考点清单</h3>
