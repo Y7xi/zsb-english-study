@@ -170,7 +170,7 @@ section.chapter{margin-top:64px}
 .chap-head p{color:var(--ink2);margin:0;max-width:640px}
 .chap-head .meta{font-size:13px;color:var(--ink3);margin-top:10px}
 
-section.topic{margin-top:44px;scroll-margin-top:28px;content-visibility:auto;contain-intrinsic-size:auto 1800px}
+section.topic{margin-top:44px;scroll-margin-top:28px;content-visibility:auto;contain-intrinsic-size:auto 2400px}
 section.topic>h3{font-family:"Noto Serif SC",serif;font-size:23px;font-weight:900;margin:0 0 6px;line-height:1.4}
 section.topic>h3 .no{color:var(--accent);font-family:"Source Serif 4",Georgia,serif;margin-right:10px;font-weight:600}
 section.topic>.lead{color:var(--ink2);margin:0 0 14px}
@@ -338,7 +338,11 @@ body.exam-only .chap-head p,
 body.exam-only .chap-head .meta,
 body.exam-only section.topic>*:not(h3):not(.sec-recap),
 body.exam-only footer{display:none!important}
-body.exam-only section.topic{margin-top:26px;content-visibility:visible;contain-intrinsic-size:none}
+/* keep content-visibility:auto in exam mode too: forcing every topic
+   visible made the toggle lay out all 14 chapters at once (the freeze).
+   In exam mode a topic is just its heading, hence the small placeholder;
+   the toggle script swaps in measured heights when it has them. */
+body.exam-only section.topic{margin-top:26px;contain-intrinsic-size:44px}
 body.exam-only .exam-card{border-color:var(--accent)}
 @media (max-width:1240px){
   .exam-legend,.exam-list{padding:16px 18px}
@@ -550,8 +554,12 @@ details.sec-recap{margin:26px 0 10px;background:var(--panel);border:1.5px dashed
   width:22px;height:22px;border-radius:50%;background:var(--teal-soft);color:var(--teal);
   font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
   font-variant-numeric:tabular-nums}
-.recap-list li.recap-group{padding:15px 0 2px;font-weight:700;color:var(--teal);font-size:15px;border-bottom:none}
-.recap-list li.recap-group:first-child{padding-top:5px}
+/* group heading: a filled band with a ◆ marker, clearly a level above
+   the numbered items (whose numbering runs continuously through it) */
+.recap-list li.recap-group{margin:16px 0 6px;padding:6px 12px;font-weight:700;color:var(--teal);
+  font-size:15.5px;letter-spacing:.02em;background:var(--teal-soft);border-radius:8px;border-bottom:none}
+.recap-list li.recap-group::before{content:"◆";margin-right:9px;font-size:12px;vertical-align:2px}
+.recap-list li.recap-group:first-child{margin-top:8px}
 .recap-star{color:var(--gold);margin-right:5px}
 .recap-sep{color:var(--ink3);margin:0 7px}
 .recap-list .en,.recap-tip .en{font-weight:600}
@@ -566,7 +574,9 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 .sum-line b{color:#fbbf24;margin-right:10px;white-space:nowrap}
 .sum-note{margin:0 0 6px;font-size:13.5px;line-height:1.7;opacity:.72}
 .sum-group{margin-top:18px}
-.sum-group-title{margin:0 0 4px;font-size:15px;font-weight:700;color:#fbbf24;letter-spacing:.04em}
+.sum-group-title{margin:0 0 6px;padding:6px 12px;font-size:15.5px;font-weight:700;color:#fbbf24;
+  letter-spacing:.04em;background:rgba(251,191,36,.13);border-radius:8px}
+.sum-group-title::before{content:"◆";margin-right:9px;font-size:12px;vertical-align:2px}
 .sum-list{list-style:none;margin:0;padding:0;counter-reset:sumitem}
 .sum-list li{position:relative;padding:8px 0 8px 30px;border-bottom:1px solid rgba(140,140,140,.28);
   line-height:1.75;opacity:.96;counter-increment:sumitem}
@@ -589,6 +599,53 @@ body.exam-only .sec-recap{border-color:var(--teal)}
 }
 @media (prefers-reduced-motion:reduce){
   .chap-toggle svg{transition:none}
+}
+
+/* ---------- rendering performance: skip offscreen blocks ----------
+   The page is one long document (14 chapters, ~36k elements with the
+   speaker buttons). Topics already skipped rendering offscreen, but the
+   chapter-level blocks between them — 109 section recaps, 14 chapter
+   summaries, exam lists and cards — did not, so every full-document
+   layout (mode toggle, font size, theme, scroll-height reads) laid out
+   all of them and froze slower machines for seconds. Giving each big
+   block content-visibility:auto lets the browser render only what is
+   near the viewport; contain-intrinsic-size reserves a close estimate
+   (measured medians/means) so the scrollbar and anchor jumps stay
+   honest, and the `auto` keyword remembers each block's real height
+   once it has been rendered. Find-in-page and anchor jumps still work:
+   the browser renders skipped content when it becomes relevant. */
+details.sec-recap{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.summary{content-visibility:auto;contain-intrinsic-size:auto 1430px}
+.exam-list{content-visibility:auto;contain-intrinsic-size:auto 610px}
+section.chapter>.exam-card{content-visibility:auto;contain-intrinsic-size:auto 500px}
+section.topic .exam-card{content-visibility:auto;contain-intrinsic-size:auto 270px}
+.quiz{content-visibility:auto;contain-intrinsic-size:auto 190px}
+.tbl-wrap{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.reveal-box{content-visibility:auto;contain-intrinsic-size:auto 280px}
+.overview{content-visibility:auto;contain-intrinsic-size:auto 370px}
+@media (max-width:1240px){
+  /* narrower column = taller blocks */
+  section.topic{contain-intrinsic-size:auto 3000px}
+  details.sec-recap{contain-intrinsic-size:auto 800px}
+  .summary{contain-intrinsic-size:auto 2490px}
+  .exam-list{contain-intrinsic-size:auto 1100px}
+  section.chapter>.exam-card{contain-intrinsic-size:auto 730px}
+  section.topic .exam-card{contain-intrinsic-size:auto 450px}
+  .quiz{contain-intrinsic-size:auto 320px}
+  .tbl-wrap{contain-intrinsic-size:auto 540px}
+  .reveal-box{contain-intrinsic-size:auto 410px}
+  .overview{contain-intrinsic-size:auto 610px}
+  body.exam-only section.topic{contain-intrinsic-size:48px}
+}
+@media (min-width:641px) and (max-width:1240px){
+  section.topic{contain-intrinsic-size:auto 2600px}
+  details.sec-recap{contain-intrinsic-size:auto 650px}
+  .summary{contain-intrinsic-size:auto 1900px}
+  .exam-list{contain-intrinsic-size:auto 850px}
+}
+@media print{
+  details.sec-recap,.summary,.exam-list,.exam-card,.quiz,.tbl-wrap,.reveal-box,.overview{
+    content-visibility:visible;contain-intrinsic-size:none}
 }
 </style>
 </head>
@@ -1028,7 +1085,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     var b=chap.querySelector(".chap-toggle");
     if(b)b.setAttribute("aria-expanded",on?"true":"false");
   }
+  var tocOnlyChap=null;
   function tocOpenOnly(chap){
+    /* scrollspy calls this on every section change while scrolling;
+       skip the class churn when the open chapter is already this one */
+    if(tocOnlyChap===chap&&chap.classList.contains("open"))return;
+    tocOnlyChap=chap;
     tocChaps.forEach(function(c){tocSetOpen(c,c===chap)});
   }
   function tocExpand(chap){
@@ -1082,11 +1144,20 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       if(tocChap)tocOpenOnly(tocChap);
     }
   }
+  var tocChapBySection=null;
   window.__tocLocate=function(sectionId){
     if(!tocNav||tocManualAll)return;
-    var link=tocNav.querySelector('a[href="#'+sectionId+'"]');
-    if(!link||!link.closest)return;
-    var chap=link.closest(".chap");
+    if(!tocChapBySection){
+      /* build the section -> chapter map once instead of running a
+         querySelector over the whole nav on every scrollspy hit */
+      tocChapBySection={};
+      tocChaps.forEach(function(chap){
+        Array.prototype.forEach.call(chap.querySelectorAll('a[href^="#"]'),function(a){
+          tocChapBySection[a.getAttribute("href").slice(1)]=chap;
+        });
+      });
+    }
+    var chap=tocChapBySection[sectionId];
     if(!chap||chap.classList.contains("open"))return;
     if(tocSuppress===chap)return;
     tocSuppress=null;
@@ -1199,10 +1270,10 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">1.1 名词的分类</span><span class="stars">★★</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. 专有名词</li>
+      <li class="recap-group">专有名词</li>
       <li><b>专有名词</b><span class="recap-sep">—</span>人、地、国家、机构、星期、月份、节日、书报的名字，独一无二、专属：<span class="en">China / Beijing / Monday / January / the Spring Festival</span></li>
       <li><span class="recap-star" title="重点">★</span><b>首字母大写</b><span class="recap-sep">—</span>专有名词首字母要大写，中间的虚词不大写（句首除外）：<span class="en">Pride and Prejudice</span>；英文没有书名号</li>
-      <li class="recap-group">2. 普通名词</li>
+      <li class="recap-group">普通名词</li>
       <li><b>可数名词·个体名词</b><span class="recap-sep">—</span>单个的人或事物：<span class="en">student / teacher / computer / pen</span></li>
       <li><span class="recap-star" title="重点">★</span><b>可数名词·集体名词</b><span class="recap-sep">—</span>一群人或一类事物：<span class="en">family / class / group / government / committee</span></li>
       <li><b>不可数名词·物质名词</b><span class="recap-sep">—</span>无法分为个体的物质材料：<span class="en">air / water / furniture / money / wood / paper</span></li>
@@ -1441,17 +1512,17 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">1.4 名词所有格</span><span class="stars">★★★</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. ’s 所有格</li>
+      <li class="recap-group">’s 所有格</li>
       <li><span class="recap-star" title="重点">★</span><b>适用范围</b><span class="recap-sep">—</span>一般用于有生命的名词，也可用于国家、城市、时间、距离：<span class="en">China's population</span>、<span class="en">today's newspaper</span></li>
       <li><span class="recap-star" title="重点">★</span><b>词尾没有 s</b><span class="recap-sep">—</span>直接加 ’s：<span class="en">Tom's books, children's books</span></li>
       <li><span class="recap-star" title="重点">★</span><b>词尾有 s</b><span class="recap-sep">—</span>只加 ’：<span class="en">the students' dormitory</span> 学生宿舍、<span class="en">doctors' office</span></li>
       <li><b>时间距离所有格</b><span class="recap-sep">—</span><span class="en">three days' holiday</span> = <span class="en">a three-day holiday</span>；复合形容词中间的名词永远用单数，不是 three-days</li>
       <li><b>共同 vs 个别所有格（了解）</b><span class="recap-sep">—</span><span class="en">Lily and Lucy's father</span> 共同拥有→单数；<span class="en">Lily's and Lucy's fathers</span> 各自拥有→复数</li>
       <li><b>所有格表地点</b><span class="recap-sep">—</span>省略后面的名词：<span class="en">the barber's</span> 理发店、<span class="en">the tailor's</span> 裁缝店、<span class="en">the Greens'</span> 格林家</li>
-      <li class="recap-group">2. of 结构所有格</li>
+      <li class="recap-group">of 结构所有格</li>
       <li><span class="recap-star" title="重点">★</span><b>适用范围</b><span class="recap-sep">—</span>一般用于无生命的名词；结构 <b>A of B = B 的 A</b>，翻译从后往前译：<span class="en">the windows of the classroom</span> 教室的窗户、<span class="en">the roof of the house</span></li>
       <li><span class="recap-star" title="重点">★</span><b>key / answer / solution + to</b><span class="recap-sep">—</span>这三个词后面接 to 不接 of：<span class="en">the key to the door</span> 门钥匙、<span class="en">the answer to the question</span>、<span class="en">the secret of success = the key to success</span></li>
-      <li class="recap-group">3. 双重所有格（了解）</li>
+      <li class="recap-group">双重所有格（了解）</li>
       <li><b>双重所有格</b><span class="recap-sep">—</span>强调所属物是整体中的一部分，结构 <b>of + 名词所有格 / 名词性物主代词</b>：<span class="en">a friend of my mother's = a friend of hers</span>、<span class="en">a book of Tom's = a book of his</span></li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>翻译「……的」先问有生命还是无生命：有生命 ’s，无生命 of 从后往前译。</p>
@@ -2015,12 +2086,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">2.4 指示代词</span><span class="stars">★★★</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. this / these / that / those</li>
+      <li class="recap-group">this / these / that / those</li>
       <li><b>近指与远指</b><span class="recap-sep">—</span><span class="en">this</span> 这个、<span class="en">these</span> 这些（近指）；<span class="en">that</span> 那个、<span class="en">those</span> 那些（远指）</li>
       <li><b>电话用语</b><span class="recap-sep">—</span>this 指自己，that 指对方：<span class="en sent">This is Kate. Who's that?</span></li>
       <li><span class="recap-star" title="重点">★</span><b>比较结构中的 that / those</b><span class="recap-sep">—</span>指代前面被比较的名词避免重复：that 指代可数单数、不可数，those 指代可数复数，如 <span class="en">the weather in Chongqing … than that in Guiyang</span>、<span class="en">salaries … than those in my country</span>（讲义带真题）</li>
       <li><b>常见比较结构</b><span class="recap-sep">—</span><span class="en">as … as</span> 和……一样、比较级 + <span class="en">than</span>、 <span class="en">be different from</span>、<span class="en">be similar to</span>、<span class="en">be equal to</span>、<span class="en">be close to</span></li>
-      <li class="recap-group">2. it / one / ones / the one / the ones（了解）</li>
+      <li class="recap-group">it / one / ones / the one / the ones（了解）</li>
       <li><b>it 同一物</b><span class="recap-sep">—</span>指的就是前面那个：<span class="en sent">I bought a shirt for you. I hope you like it.</span></li>
       <li><b>one / ones 泛指同类</b><span class="recap-sep">—</span><span class="en">a new one</span> 一个新的（同类中的一个）、<span class="en">sweet ones</span> 甜的（同类中的多个）</li>
       <li><b>the one / the ones 特指同类</b><span class="recap-sep">—</span>后常有定语修饰：<span class="en">the one with a short tail</span>、<span class="en">the ones you bought yesterday</span></li>
@@ -2245,23 +2316,23 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <li class="recap-group">复合不定代词</li>
       <li><b>构成</b><span class="recap-sep">—</span>some / any / no / every + -thing / -one / -body：<span class="en">something, anything, nothing, everything; someone, anyone, no one, everyone; somebody, anybody, nobody, everybody</span></li>
       <li><span class="recap-star" title="重点">★</span><b>作主语谓语单数</b><span class="recap-sep">—</span>复合不定代词作主语，谓语动词用单数（动词 +s）：<span class="en sent">Someone is waiting for you outside.</span></li>
-      <li class="recap-group">(1) some / any 一些</li>
+      <li class="recap-group">some / any 一些</li>
       <li><span class="recap-star" title="重点">★</span><b>口诀</b><span class="recap-sep">—</span>some 用于肯定句，否定疑问用 any；表达请求或建议，some 来把 any 替：<span class="en sent">Would you like some coffee?</span></li>
       <li><b>any 表「任何一个」</b><span class="recap-sep">—</span>肯定句中 any 表示任何一个：<span class="en sent">You can take any book that you like.</span></li>
-      <li class="recap-group">(2) many / much 很多</li>
+      <li class="recap-group">many / much 很多</li>
       <li><span class="recap-star" title="重点">★</span><b>区分</b><span class="recap-sep">—</span><span class="en">many</span> 修饰可数名词复数，<span class="en">much</span> 修饰不可数名词；<span class="en">How many books…? / How much milk…?</span></li>
-      <li class="recap-group">(3) both / neither / either / all / none</li>
+      <li class="recap-group">both / neither / either / all / none</li>
       <li><span class="recap-star" title="重点">★</span><b>两者组</b><span class="recap-sep">—</span><span class="en">both</span> 两者都（both … and …）、<span class="en">neither</span> 两者都不（neither … nor …）、<span class="en">either</span> 两者之一（either … or …）</li>
       <li><span class="recap-star" title="重点">★</span><b>三者以上组</b><span class="recap-sep">—</span><span class="en">all</span> 肯定三者及以上，<span class="en">none</span> 否定三者及以上；两件都不合身用 neither，三个方案都不行用 none</li>
-      <li class="recap-group">(4) other / others / the other / the others / another</li>
+      <li class="recap-group">other / others / the other / the others / another</li>
       <li><span class="recap-star" title="重点">★</span><b>other + 名词</b><span class="recap-sep">—</span>其他的，后面必须接名词：<span class="en">other dogs / other people's homework</span></li>
       <li><span class="recap-star" title="重点">★</span><b>others 单独用</b><span class="recap-sep">—</span>= other + 名词，其他的（一些），常与 some 搭配：<span class="en">Some … Others …</span>，还有剩余</li>
       <li><span class="recap-star" title="重点">★</span><b>the other</b><span class="recap-sep">—</span>两者中的另一个 <span class="en">one … the other …</span>；the other + 复数名词 = 其余的</li>
       <li><span class="recap-star" title="重点">★</span><b>the others</b><span class="recap-sep">—</span>= the other + 复数名词，其余的全部，单独使用；与 others 的区别：the others 是全部剩余，others 只是其他一些</li>
       <li><span class="recap-star" title="重点">★</span><b>another</b><span class="recap-sep">—</span>三者及以上的另一个；又一、再一：<span class="en">another piece of cake</span> 再来一块、<span class="en">another two days</span> 再待两天</li>
-      <li class="recap-group">(5) little / few / a little / a few</li>
+      <li class="recap-group">little / few / a little / a few</li>
       <li><span class="recap-star" title="重点">★</span><b>口诀</b><span class="recap-sep">—</span>有 a 就有（肯定「有一些」），无 a 就无（否定「几乎没有」）；可数用 few，不可数用 little：<span class="en">a few years</span>、<span class="en">little milk left</span>、<span class="en">He knows little French.</span></li>
-      <li class="recap-group">(6) every / each 每个（了解）</li>
+      <li class="recap-group">every / each 每个（了解）</li>
       <li><b>every 与 each</b><span class="recap-sep">—</span>every 三者及以上、强调整体、不能和 of 搭配；each 两者及以上、强调个体、可以和 of 搭配：<span class="en">each of us</span>、<span class="en">on each side of the road</span></li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>判断顺序：两者还是三者以上 → 肯定还是否定 → 空后跟不跟名词。</p>
@@ -2760,12 +2831,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">3.3 enough 与 so / such</span><span class="stars">★★★</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. enough 的用法：位置决定词性</li>
+      <li class="recap-group">enough 的用法：位置决定词性</li>
       <li><span class="recap-star" title="重点">★</span><b>修饰名词放前面</b><span class="recap-sep">—</span>作形容词：<span class="en">enough money / enough time / enough food</span></li>
       <li><span class="recap-star" title="重点">★</span><b>修饰形容词副词放后面</b><span class="recap-sep">—</span>作副词：<span class="en">fast enough / big enough / old enough / clean enough</span>，不能写 enough clean</li>
       <li class="recap-group">补充 · 加 -ly 后意思变了的副词</li>
       <li><b>易错五组</b><span class="recap-sep">—</span><span class="en">hard</span> 努力地 / <span class="en">hardly</span> 几乎不；<span class="en">deep</span> 具体深度 / <span class="en">deeply</span> 深深地；<span class="en">high</span> 具体高度 / <span class="en">highly</span> 程度（think highly of 高度评价）；<span class="en">wide</span> 具体宽度 / <span class="en">widely</span> 广泛地；<span class="en">late</span> 晚 / <span class="en">lately</span> 最近</li>
-      <li class="recap-group">2. so / such 的用法</li>
+      <li class="recap-group">so / such 的用法</li>
       <li><span class="recap-star" title="重点">★</span><b>so 是副词</b><span class="recap-sep">—</span><span class="en">so + adj./adv.</span>：so cute / so quickly；<span class="en">so + adj. + a/an + 单数名词</span>：so cute a girl；<span class="en">so + many/much/little/few</span>：so many students</li>
       <li><span class="recap-star" title="重点">★</span><b>such 是形容词</b><span class="recap-sep">—</span><span class="en">such + a/an + (adj.) + 单数名词</span>：such a cute girl；<span class="en">such + (adj.) + 复数/不可数名词</span>：such cute girls / such rapid development</li>
       <li><b>固定句型</b><span class="recap-sep">—</span><b>so / such … that …</b> 如此……以至于……：<span class="en sent">She is so kind that everyone likes her.</span></li>
@@ -2914,7 +2985,7 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <li><span class="recap-star" title="重点">★</span><b>否定句</b><span class="recap-sep">—</span><b>not as / so … as …</b> 不如……，只有否定句中第一个 as 可用 so 代替</li>
       <li><span class="recap-star" title="重点">★</span><b>三种结构语序固定</b><span class="recap-sep">—</span><span class="en">as + adj./adv. + as</span>；<span class="en">as + adj. + a/an + 单数名词 + as</span>（as tall a boy as，不能写 as a tall boy as）；<span class="en">as many/much + 名词 + as</span></li>
       <li><b>修饰动词用副词原级</b><span class="recap-sep">—</span><span class="en">not so fluently as</span>，不能用 fluent</li>
-      <li class="recap-group">3. as 相关短语</li>
+      <li class="recap-group">as 相关短语</li>
       <li><b>as 短语组</b><span class="recap-sep">—</span><span class="en">as soon as possible</span> 尽快；<span class="en">as soon as</span> 一……就……；<span class="en">as long as</span> 只要；<span class="en">as well as</span> 和、以及；<span class="en">as well</span> 也（句末）；<span class="en">as early as</span> 早在……；<span class="en">as high as</span> 高达 + 数字（讲义带真题）</li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>看到 than 想比较级，看到 as … as 想原级，先分清结构再选形式。</p>
@@ -3033,10 +3104,10 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <li><span class="recap-star" title="重点">★</span><b>修饰比较级的词</b><span class="recap-sep">—</span>弱化 <span class="en">a little / a bit</span>；加强 <span class="en">much / even / still / far / a great deal</span>：<span class="en">much taller</span>、<span class="en">a little taller</span></li>
       <li><span class="recap-star" title="重点">★</span><b>不能修饰比较级</b><span class="recap-sep">—</span>very / quite / too / so 只能修饰原级；不能双重比较（more bigger ✗）</li>
       <li><b>比较对象要一致</b><span class="recap-sep">—</span>用 that/those 指代：<span class="en">The population of America is smaller than that of Africa.</span>，不能直接 than Africa</li>
-      <li class="recap-group">3. 比较级的两个重要结构</li>
+      <li class="recap-group">比较级的两个重要结构</li>
       <li><span class="recap-star" title="重点">★</span><b>越来越……</b><span class="recap-sep">—</span>比较级 + and + 比较级，或 more and more + 原级：<span class="en">hotter and hotter</span>、<span class="en">more and more important</span></li>
       <li><span class="recap-star" title="重点">★</span><b>越……就越……</b><span class="recap-sep">—</span><b>The + 比较级 + 主语 + 谓语, the + 比较级 + 主语 + 谓语</b>：<span class="en sent">The harder you study, the luckier you are.</span></li>
-      <li class="recap-group">4. 自带比较含义的词</li>
+      <li class="recap-group">自带比较含义的词</li>
       <li><span class="recap-star" title="重点">★</span><b>superior / inferior + to</b><span class="recap-sep">—</span><span class="en">be superior to</span> 优于、<span class="en">be inferior to</span> 不如，固定搭配用 to 不用 than</li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>「越来越」比较级 and 比较级；「越……越……」the + 比较级成对出现。</p>
@@ -4240,7 +4311,7 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <ol class="recap-list">
       <li><b>动词的地位</b><span class="recap-sep">—</span>表示动作、状态；谓语只能由动词充当，无动词不成句，动词决定句子形式</li>
       <li><b>按句法功能分四类</b><span class="recap-sep">—</span>实义动词、系动词、情态动词、助动词</li>
-      <li class="recap-group">1. 实义动词</li>
+      <li class="recap-group">实义动词</li>
       <li><b>实义动词</b><span class="recap-sep">—</span>有实际完整的词义，可单独作谓语；按后面能否直接跟宾语分及物（vt.）与不及物（vi.）</li>
       <li><b>句型一 主+谓(vt.)+宾</b><span class="recap-sep">—</span>及物动词一定要跟宾语才完整：<span class="en sent">I want some water.</span></li>
       <li><span class="recap-star" title="重点">★</span><b>句型二 双宾语</b><span class="recap-sep">—</span>主+谓(vt.)+间接宾语+直接宾语，记住「间人直物」：<span class="en">He told me a secret.</span>；可改写 <span class="en">handed that book to me / bought a car for me</span></li>
@@ -4248,14 +4319,14 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <li><span class="recap-star" title="重点">★</span><b>双宾 vs 宾补判断</b><span class="recap-sep">—</span>加 be 能成句的是宾补；加不了、只能改 to/for 短语的是双宾语</li>
       <li><b>句型四 主+谓(vi.)</b><span class="recap-sep">—</span>不及物动词不跟宾语句子完整；要跟宾语先加介词：<span class="en">She smiled at me.</span>、<span class="en">It depends on the weather.</span></li>
       <li><b>兼类动词</b><span class="recap-sep">—</span>有些动词既及物又不及物：<span class="en">He studies hard. / He studies English hard.</span></li>
-      <li class="recap-group">2. 系动词</li>
+      <li class="recap-group">系动词</li>
       <li><span class="recap-star" title="重点">★</span><b>系动词后跟形容词</b><span class="recap-sep">—</span>联系主语和表语，表语表明主语身份状态特征，用形容词不跟副词：<span class="en sent">She looks tired.</span></li>
       <li><b>六类系动词</b><span class="recap-sep">—</span>状态 be；表象 seem/appear 好像；持续 keep/remain/stay 保持；感官 look/sound/smell/taste/feel；变化 become/get/grow/turn/go 变得；终止 prove/turn out 结果是</li>
       <li><b>句型五 主+系动词+表语</b><span class="recap-sep">—</span>主语是什么、主语怎么样：<span class="en sent">The plan proved successful.</span></li>
-      <li class="recap-group">3. 情态动词</li>
+      <li class="recap-group">情态动词</li>
       <li><b>情态动词特点</b><span class="recap-sep">—</span>有一定词义但不能单独作谓语，后加实义动词原形；没有人称单复数变化（have to 除外）；否定 +not，疑问提前</li>
       <li><span class="recap-star" title="重点">★</span><b>need / dare 两副面孔</b><span class="recap-sep">—</span>+to do 是实义动词（needs、doesn't need、Does he need…?）；+do 是情态动词（needn't、Need he…?）</li>
-      <li class="recap-group">4. 助动词</li>
+      <li class="recap-group">助动词</li>
       <li><b>助动词作用</b><span class="recap-sep">—</span>没有实际含义，不能单独作谓语，帮助构成否定、疑问、时态、语态、语气</li>
       <li><span class="recap-star" title="重点">★</span><b>do/does/did</b><span class="recap-sep">—</span>构成一般现在/过去的否定疑问，也可表强调：<span class="en">I do like coffee.</span>；「借助要还原」：借了 does/did，实义动词变回原形</li>
       <li><b>have/has/had</b><span class="recap-sep">—</span>构成完成时 have/has/had + done；也可作实义动词「拥有、吃、喝、进行」：have breakfast / have a meeting</li>
@@ -4636,11 +4707,11 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">2．情态动词+have done 的用法（重点）</span><span class="stars">★★★</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">（1）表推测</li>
+      <li class="recap-group">表推测</li>
       <li><span class="recap-star" title="重点">★</span><b>推测三档</b><span class="recap-sep">—</span>肯定 must 一定、可能 may/might/can/could、否定 can't/couldn't 不可能</li>
       <li><span class="recap-star" title="重点">★</span><b>+do 与 +have done</b><span class="recap-sep">—</span>情态动词 +do 推测现在将来，+have done 推测过去：<span class="en sent">It must have rained last night.</span> / <span class="en sent">He can't have gone home.</span></li>
       <li><span class="recap-star" title="重点">★</span><b>mustn't have done 不存在</b><span class="recap-sep">—</span>否定推测用 can't/couldn't have done；mustn't 只能 +do 表禁止</li>
-      <li class="recap-group">（2）表虚拟：should/need/could + have done</li>
+      <li class="recap-group">表虚拟：should/need/could + have done</li>
       <li><span class="recap-star" title="重点">★</span><b>should have done</b><span class="recap-sep">—</span>本应该做（实际没做）= ought to have done；shouldn't have done 本不应该做（实际做了）</li>
       <li><span class="recap-star" title="重点">★</span><b>need have done / needn't have done</b><span class="recap-sep">—</span>本需要做（实际没做）/ 本不需要做（实际做了）：<span class="en sent">You needn't have watered these flowers.</span>（实际浇了）</li>
       <li><span class="recap-star" title="重点">★</span><b>could have done</b><span class="recap-sep">—</span>本能够做（实际没做到）：<span class="en sent">He could have passed the driver test, but he was too careless.</span>；couldn't have done 一般只表否定推测</li>
@@ -7593,7 +7664,7 @@ body.exam-only .sec-recap{border-color:var(--teal)}
       <li><b>六个关系代词</b><span class="recap-sep">—</span>who 指人作主宾语；whom 指人只作宾语；that 指人、物作主宾语；which 指物作主宾语；whose 指人、物作定语；as 固定搭配作主宾语</li>
       <li><span class="recap-star" title="重点">★</span><b>who / whom</b><span class="recap-sep">—</span>介词之后不能用 who，用 whom：<span class="en">the man to whom I spoke</span>；限制性从句中作宾语的关系代词可以省略</li>
       <li><b>which 指物</b><span class="recap-sep">—</span>作主语、宾语；先行词是时间/地点但在从句作宾语仍用 which/that 不用 when/where</li>
-      <li class="recap-group">3. that 的用法</li>
+      <li class="recap-group">that 的用法</li>
       <li><b>that 指人指物</b><span class="recap-sep">—</span>先行词指人 who/whom/that（指人的代词 those/the one 一般不用 that，用 who）；指物 which/that</li>
       <li><span class="recap-star" title="重点">★</span><b>只能用 that 五种（两代限形特有序）</b><span class="recap-sep">—</span>① 先行词既有人又有物 ② 指物的不定代词或被其修饰（everything/any）③ the only / the very 修饰 ④ 形容词最高级、序数词修饰 ⑤ 主句是 who/which 特殊疑问句</li>
       <li><span class="recap-star" title="重点">★</span><b>不能用 that 两种</b><span class="recap-sep">—</span>① 非限制性定语从句（有逗号）② 介词之后（for which 不能换 for that）</li>
@@ -7740,10 +7811,10 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">续 · 关系代词 whose / as</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">4. whose 指人、物，作定语</li>
+      <li class="recap-group">whose 指人、物，作定语</li>
       <li><span class="recap-star" title="重点">★</span><b>whose 表所属</b><span class="recap-sep">—</span>「……的……」，空后紧跟名词且与先行词是所属关系就选 whose：<span class="en">the building whose roof is blue</span>；its 是物主代词不能引导从句</li>
       <li><b>whose 的替换</b><span class="recap-sep">—</span>whose + 名词 = of which + the + 名词 = the + 名词 + of which；空后已有 the + 名词不能再用 whose</li>
-      <li class="recap-group">5. as 固定搭配</li>
+      <li class="recap-group">as 固定搭配</li>
       <li><span class="recap-star" title="重点">★</span><b>限制性中的 as 搭配</b><span class="recap-sep">—</span>such…as…、so…as…、the same…as…、as…as…，先行词前有这些词直接选 as</li>
       <li><span class="recap-star" title="重点">★</span><b>the same…as vs the same…that</b><span class="recap-sep">—</span>as 是同类不同物，that 是同一物</li>
       <li><span class="recap-star" title="重点">★</span><b>so/such…as vs so/such…that</b><span class="recap-sep">—</span>as 引导定语从句 + 不完整句子（缺宾语）；that 引导结果状语从句 + 完整句子（要保留 him 这类宾语）</li>
@@ -8264,16 +8335,16 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">一．名词性从句的分类</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. 主语从句</li>
+      <li class="recap-group">主语从句</li>
       <li><b>位置</b><span class="recap-sep">—</span>一般位于句首且没有逗号隔开；太长时 it 作形式主语、从句放后面</li>
       <li><span class="recap-star" title="重点">★</span><b>it 形式主语句型</b><span class="recap-sep">—</span>It is/was + 名词/形容词/过去分词 + that…；It + 不及物动词 + that…：<span class="en">It is a pity that…</span> / <span class="en">It is said that…</span> / <span class="en">It happened that…</span></li>
-      <li class="recap-group">2. 宾语从句</li>
+      <li class="recap-group">宾语从句</li>
       <li><b>五个位置</b><span class="recap-sep">—</span>跟在动词后、介词后、间接宾语后、be+adj. 后（be sure/happy/surprised）、it 形式宾语的宾补之后</li>
       <li><span class="recap-star" title="重点">★</span><b>形式宾语句型</b><span class="recap-sep">—</span>Sb. think/suppose/believe/consider/find + it + adj./n. + 宾语从句</li>
-      <li class="recap-group">3. 表语从句</li>
+      <li class="recap-group">表语从句</li>
       <li><b>位置</b><span class="recap-sep">—</span>跟在系动词之后：<span class="en">The question is whether…</span> / <span class="en">My wish is that…</span></li>
       <li><span class="recap-star" title="重点">★</span><b>The reason why…is that…</b><span class="recap-sep">—</span>……的原因是……；why 引导定语从句修饰 reason，that 引导表语从句，不能互换、不能写 because</li>
-      <li class="recap-group">4. 同位语从句</li>
+      <li class="recap-group">同位语从句</li>
       <li><span class="recap-star" title="重点">★</span><b>解释抽象名词</b><span class="recap-sep">—</span>news / message / word / idea / hope / evidence / promise / fact / belief / decision / doubt / possibility 等后面解释其内容的从句</li>
       <li><span class="recap-star" title="重点">★</span><b>连词直接选 that</b><span class="recap-sep">—</span>判定同位语从句后连词一般直接选 that，且 that 不能省略；从句可被别的词隔开不紧跟名词</li>
       <li><span class="recap-star" title="重点">★</span><b>与定语从句区分</b><span class="recap-sep">—</span>同位语 that + 完整句子（解释内容）；定语 that + 不完整句子（修饰限定，作宾语可省略）</li>
@@ -8761,16 +8832,16 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <div class="recap-body">
     <ol class="recap-list">
       <li><b>真实 vs 非真实</b><span class="recap-sep">—</span>真实条件句主将从现（If it rains tomorrow, we will…）；非真实条件句和事实相反，主句用 would</li>
-      <li class="recap-group">1. 主从句动词形式（重要）：时态倒退</li>
+      <li class="recap-group">主从句动词形式（重要）：时态倒退</li>
       <li><span class="recap-star" title="重点">★</span><b>对现在的虚拟</b><span class="recap-sep">—</span>if 从句 did、be 一律 were；主句 would/should/might/could do（「五叔买裤」）</li>
       <li><span class="recap-star" title="重点">★</span><b>对过去的虚拟</b><span class="recap-sep">—</span>if 从句 had done；主句 would/should/might/could have done</li>
       <li><span class="recap-star" title="重点">★</span><b>对将来的虚拟</b><span class="recap-sep">—</span>if 从句 did/were、were to do、should do 三种都可以；主句 would…do</li>
-      <li class="recap-group">2. 混合虚拟/错综条件句</li>
+      <li class="recap-group">混合虚拟/错综条件句</li>
       <li><span class="recap-star" title="重点">★</span><b>各管各的</b><span class="recap-sep">—</span>从句和主句虚拟时间不一致，各按自己的时间：过去的因（hadn't eaten）+ 现在的果（wouldn't be overweight now）</li>
-      <li class="recap-group">3. 虚拟倒装</li>
+      <li class="recap-group">虚拟倒装</li>
       <li><span class="recap-star" title="重点">★</span><b>做法</b><span class="recap-sep">—</span>只倒从句主句不变：去掉 if，提前 were/had/should，not 不提前留在主语后：<span class="en">Were I a boy…</span> / <span class="en">Had it not rained…</span> / <span class="en">Should I win…</span></li>
       <li><b>句首信号</b><span class="recap-sep">—</span>had 对过去虚拟、should 对将来虚拟、were 对现在/将来虚拟；翻译要加上 if 一起译</li>
-      <li class="recap-group">4. 含蓄虚拟（没有 if）</li>
+      <li class="recap-group">含蓄虚拟（没有 if）</li>
       <li><span class="recap-star" title="重点">★</span><b>标志词</b><span class="recap-sep">—</span>but for + 名词、but that + 句子、without、otherwise、or；先在心里换成 if 从句再判断</li>
       <li><b>主句形式</b><span class="recap-sep">—</span>对现在将来 would…do，对过去 would…have done；otherwise 前面往往先说真实情况</li>
     </ol>
@@ -8846,17 +8917,17 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">二．用 (should) do/be done 表虚拟的句型</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. 建议、要求、命令类词 + that + (should) do/be done</li>
+      <li class="recap-group">建议、要求、命令类词 + that + (should) do/be done</li>
       <li><span class="recap-star" title="重点">★</span><b>2 命令</b><span class="recap-sep">—</span>order / command（动词、名词）</li>
       <li><span class="recap-star" title="重点">★</span><b>4 建议</b><span class="recap-sep">—</span>suggest / advise / propose / recommend 及名词 suggestion / advice / proposal / recommendation，形容词 advisable</li>
       <li><span class="recap-star" title="重点">★</span><b>5 要求</b><span class="recap-sep">—</span>insist / require / request / desire / demand 及对应名词，形容词 desirable</li>
       <li><b>从句类型不限</b><span class="recap-sep">—</span>宾语、表语、同位语、主语从句谓语都用 (should) do/be done</li>
       <li><span class="recap-star" title="重点">★</span><b>suggest / insist 双义</b><span class="recap-sep">—</span>表「建议、坚持要求」用虚拟；表「表明、暗示」「坚持认为、坚持说」不用虚拟，用本身时态；主语是物时 suggested 多半是「表明」</li>
       <li><b>搭配</b><span class="recap-sep">—</span>suggest doing sth.；insist on doing = persist in doing = stick to doing 坚持做某事</li>
-      <li class="recap-group">2. It is/was + adj./n./p.p. + that + (should) do/be done</li>
+      <li class="recap-group">It is/was + adj./n./p.p. + that + (should) do/be done</li>
       <li><span class="recap-star" title="重点">★</span><b>常考形容词</b><span class="recap-sep">—</span>important / imperative / necessary / essential / vital / crucial / urgent / strange / natural / advisable / desirable</li>
       <li><b>常考名词与过去分词</b><span class="recap-sep">—</span>a pity = a shame、no wonder；建议要求命令类动词 +ed：It is suggested that…</li>
-      <li class="recap-group">3. in case / for fear that / lest</li>
+      <li class="recap-group">in case / for fear that / lest</li>
       <li><span class="recap-star" title="重点">★</span><b>以防、免得</b><span class="recap-sep">—</span>后面同样用 (should) do/be done：<span class="en">in case the computer should break down</span></li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>2 命令、4 建议、5 要求，后面 that 从句用 (should) do/be done，should 可省略。</p>
@@ -8913,13 +8984,13 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">三．虚拟语气的其他用法</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. wish / as if / if only 共用一张表</li>
+      <li class="recap-group">wish / as if / if only 共用一张表</li>
       <li><span class="recap-star" title="重点">★</span><b>三档形式</b><span class="recap-sep">—</span>对现在 did/were；对过去 had done；对将来 would/could/might do</li>
       <li><b>适用句型</b><span class="recap-sep">—</span>wish 后的宾语从句、as if/as though 状语从句、if only 要是……就好了；区分 only if 只要，词序别看反</li>
-      <li class="recap-group">2. would rather / sooner / just as soon 宁愿 + 从句</li>
+      <li class="recap-group">would rather / sooner / just as soon 宁愿 + 从句</li>
       <li><span class="recap-star" title="重点">★</span><b>两档形式</b><span class="recap-sep">—</span>对现在、将来 did/were；对过去 had done：<span class="en sent">I'd rather you stayed here now.</span> / <span class="en sent">I'd rather you had told me yesterday.</span></li>
       <li><b>与原形区分</b><span class="recap-sep">—</span>would rather do sth. 宁愿做某事；would rather do A than do B = prefer to do A rather than do B = prefer doing A to doing B</li>
-      <li class="recap-group">3. It is (high/about) time (that)… 是时候了</li>
+      <li class="recap-group">It is (high/about) time (that)… 是时候了</li>
       <li><span class="recap-star" title="重点">★</span><b>形式</b><span class="recap-sep">—</span>后面用 did 或 should do，这里的 should 不能省略：<span class="en">It is high time that we had / should have a rest.</span></li>
     </ol>
     <p class="recap-tip"><b>一句话记住</b>wish 三档、would rather 两档、It is time 一档，should 不能省。</p>
@@ -9609,7 +9680,7 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">（二）部分倒装 · 否定词在句首</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. 否定词在句首半倒装</li>
+      <li class="recap-group">否定词在句首半倒装</li>
       <li><span class="recap-star" title="重点">★</span><b>否定词组</b><span class="recap-sep">—</span>never / hardly = rarely = barely = seldom = scarcely / little / few / nowhere</li>
       <li><span class="recap-star" title="重点">★</span><b>「绝不」短语认准 no</b><span class="recap-sep">—</span>in no way / in no case / by no means / on no account / on no occasion / at no time / under no circumstances</li>
       <li><span class="recap-star" title="重点">★</span><b>句首包括紧跟连词之后</b><span class="recap-sep">—</span>and seldom、and never、so under no circumstances 都算句首要倒装</li>
@@ -9678,10 +9749,10 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">倒装下 · only + 状语 / so/such…that…</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">2. only + 状语在句首半倒装</li>
+      <li class="recap-group">only + 状语在句首半倒装</li>
       <li><span class="recap-star" title="重点">★</span><b>三种状语</b><span class="recap-sep">—</span>only + 副词、only + 介词短语、only + 状语从句（主倒从不倒）：<span class="en sent">Only then did he know the truth.</span> / <span class="en sent">Only after she became a mother did she understand…</span></li>
       <li><b>only 修饰主语不倒装</b><span class="recap-sep">—</span>only + 状语才倒；be able to do 和 can 不连用</li>
-      <li class="recap-group">3. so/such…that… 如此……以至于……</li>
+      <li class="recap-group">so/such…that… 如此……以至于……</li>
       <li><span class="recap-star" title="重点">★</span><b>so 是副词</b><span class="recap-sep">—</span>so + adj./adv.；so + adj. + a/an + 单数名词；so + many/much/little/few</li>
       <li><span class="recap-star" title="重点">★</span><b>such 是形容词</b><span class="recap-sep">—</span>such + a/an + adj. + 单数名词；such + adj. + 不可数/复数名词</li>
       <li><span class="recap-star" title="重点">★</span><b>as 与 that 区分</b><span class="recap-sep">—</span>so/such…as，as 引导定语从句 + 不完整句子；so/such…that，that 引导结果状语从句 + 完整句子</li>
@@ -9772,12 +9843,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">倒装续 · So/Neither/Nor / as/though</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">4. So/Neither/Nor 开头</li>
+      <li class="recap-group">So/Neither/Nor 开头</li>
       <li><span class="recap-star" title="重点">★</span><b>同一人或事表「的确」不倒装</b><span class="recap-sep">—</span>so + 主语 + 情/助/be；的确不 neither/nor + 主语 + 情/助/be：<span class="en sent">So he did.</span></li>
       <li><span class="recap-star" title="重点">★</span><b>对象不同表「也」倒装</b><span class="recap-sep">—</span>so + 情/助/be + 主语；也不 neither/nor + 情/助/be + 主语：<span class="en sent">So can I.</span> / <span class="en sent">Neither did I.</span></li>
       <li><span class="recap-star" title="重点">★</span><b>两种情况及以上</b><span class="recap-sep">—</span>So it is/was with sb. 我也是（前句含不同种类动词、多种情况）</li>
       <li><b>助动词对应前句</b><span class="recap-sep">—</span>实义动词用 do/does/did，be、情态、完成时各用各的</li>
-      <li class="recap-group">5. as/though 表虽然的形式倒装</li>
+      <li class="recap-group">as/though 表虽然的形式倒装</li>
       <li><span class="recap-star" title="重点">★</span><b>形式</b><span class="recap-sep">—</span>n./v./adj./adv. + as/though + 主语 + 谓语，不是真正倒装、主谓不倒：<span class="en sent">Young as she is…</span> / <span class="en sent">Try as he might…</span> / <span class="en sent">Fast as he ran…</span></li>
       <li><b>注意</b><span class="recap-sep">—</span>修饰名词时省略冠词：Amateur as he is；although/though/as 虽然不能和 but 连用，although 后陈述语序</li>
     </ol>
@@ -10732,12 +10803,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">1. 非谓语作主语　2. 非谓语作表语</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">1. 非谓语作主语</li>
+      <li class="recap-group">非谓语作主语</li>
       <li><b>不定式和动名词作主语</b><span class="recap-sep">—</span>谓语用单数：<span class="en sent">To play with fire is dangerous.</span> / <span class="en sent">Reading widely improves your vocabulary.</span></li>
       <li><span class="recap-star" title="重点">★</span><b>it 形式主语四句型</b><span class="recap-sep">—</span>① It is/was + adj. + (for/of sb.) to do ② It is/was + n. + to do ③ It took/will take + (sb.) 时间 + to do ④ It is no use/useless/a waste of time doing = There is no use/sense/point doing</li>
       <li><span class="recap-star" title="重点">★</span><b>of 与 for 区分</b><span class="recap-sep">—</span>of 前形容词形容人（sensible of you），for 前形容词形容物（difficult for me）</li>
       <li><b>花费三词</b><span class="recap-sep">—</span>spend + 时间金钱 + on 名词/(in) doing；cost 主语为物；take 用 It took sb. 时间 to do</li>
-      <li class="recap-group">2. 非谓语作表语</li>
+      <li class="recap-group">非谓语作表语</li>
       <li><b>不定式与动名词作表语</b><span class="recap-sep">—</span>不定式表具体某一次行为，动名词表经常性抽象行为：My dream is to be a specialist. / My hobby is taking photos.</li>
       <li><b>分词作表语</b><span class="recap-sep">—</span>-ing 修饰物（interesting/encouraging），-ed 修饰人（excited/disappointed）</li>
       <li><span class="recap-star" title="重点">★</span><b>remain 后的表语</b><span class="recap-sep">—</span>表保持接名词/形容词/doing（主动）/done（被动）；表有待接 to be done：Many problems remain to be solved.</li>
@@ -10990,12 +11061,12 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">4. 非谓语作补语 · 感官使役宾补（重点）</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">（1）不定式作主补</li>
+      <li class="recap-group">不定式作主补</li>
       <li><b>be said/reported/supposed/believed/considered/thought + to do</b><span class="recap-sep">—</span>He is said to be a genius. 完成式 to have done 表已发生</li>
-      <li class="recap-group">（2）v. + sb. + to do 作宾补</li>
+      <li class="recap-group">v. + sb. + to do 作宾补</li>
       <li><b>劝请要求类动词</b><span class="recap-sep">—</span>ask/invite/tell/want/encourage/wish/expect/beg/require/advise/order/force/allow/permit/forbid/warn/remind/teach/send/call on + sb. + to do</li>
       <li><b>易错</b><span class="recap-sep">—</span>建议某人用 advise sb. to do，不用 suggest sb. to do；allow/permit + doing 允许做事，+ sb. to do 允许某人做；forbid doing / forbid sb. to do</li>
-      <li class="recap-group">（3）感官动词和使役动词后的宾补（重点）</li>
+      <li class="recap-group">感官动词和使役动词后的宾补（重点）</li>
       <li><span class="recap-star" title="重点">★</span><b>口诀「吾看三室两厅一感觉」</b><span class="recap-sep">—</span>看 watch/see/look at/observe/notice；使役 make/let/have；听 hear/listen to；感觉 feel（不是感官系动词，后者 + adj. 作表语）</li>
       <li><span class="recap-star" title="重点">★</span><b>感官动词宾补三式</b><span class="recap-sep">—</span>do（省 to）主动强调全过程；doing 主动强调正在进行；done 被动。判断宾补与宾语的主被动关系</li>
       <li><span class="recap-star" title="重点">★</span><b>使役动词宾补</b><span class="recap-sep">—</span>make/let/have + 宾语 + do（主动）/ done（被动）；have sb. doing 让某人一直做，make/let 没有此用法</li>
@@ -11044,10 +11115,10 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">5. 非谓语作定语（重点）</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">（1）前置定语（了解）</li>
+      <li class="recap-group">前置定语（了解）</li>
       <li><b>动名词前置表功能性质</b><span class="recap-sep">—</span>a swimming pool / a reading room / a washing machine</li>
       <li><b>单个分词前置表状态</b><span class="recap-sep">—</span>developing/developed country、boiling/boiled water、falling/fallen leaves</li>
-      <li class="recap-group">（2）后置定语（重点）</li>
+      <li class="recap-group">后置定语（重点）</li>
       <li><span class="recap-star" title="重点">★</span><b>五种形式分工</b><span class="recap-sep">—</span>to do 表将来；to be done 表将来被动；doing 表主动进行或常态；being done 表被动进行；done 表被动完成</li>
       <li><span class="recap-star" title="重点">★</span><b>to do 固定结构</b><span class="recap-sep">—</span>名词前有序数词、最高级、the only/the very、不定代词，或名词本身是不定代词时一般用 to do：the first woman to win、something to drink</li>
       <li><span class="recap-star" title="重点">★</span><b>抽象名词后接 to do</b><span class="recap-sep">—</span>ability/plan/promise/decision 等动词转名词，及 way/time/reason/chance/ambition 后一般接 to do 作定语</li>
@@ -11134,11 +11205,11 @@ body.exam-only .sec-recap{border-color:var(--teal)}
     <summary><span class="recap-tag">本节速记 · 新增</span><span class="recap-title">6. 非谓语作状语 · 分词作状语（重点）</span></summary>
     <div class="recap-body">
     <ol class="recap-list">
-      <li class="recap-group">（1）不定式作状语</li>
+      <li class="recap-group">不定式作状语</li>
       <li><b>目的状语</b><span class="recap-sep">—</span>to do / in order to do / so as to do 为了；in order that、so that 后跟句子，so as to do / so that 不能放句首；否定 in order not to do</li>
       <li><b>结果状语</b><span class="recap-sep">—</span>only to do 结果却……（意料之外）；too…to… 太……而不能</li>
       <li><b>原因状语（了解）</b><span class="recap-sep">—</span>跟在 surprised/happy/proud 等心理形容词后：surprised to hear the news</li>
-      <li class="recap-group">（2）分词作状语（重点）</li>
+      <li class="recap-group">分词作状语（重点）</li>
       <li><span class="recap-star" title="重点">★</span><b>五种形式</b><span class="recap-sep">—</span>doing 主动；being done 被动进行；having done 主动且在谓语之前；having been done 被动且在谓语之前；done 被动。核心是替代状语从句</li>
       <li><span class="recap-star" title="重点">★</span><b>做题三步</b><span class="recap-sep">—</span>① 选项有 to do 先考虑目的状语 ② 判断逻辑主语（= 句子主语）与分词主被动 ③ having done/having been done 强调在谓语之前</li>
       <li><b>固定分词短语不用判主被动</b><span class="recap-sep">—</span>generally/frankly speaking、Judging from/by、Concerning、Seeing (that)、Considering、supposing、provided (that)、talking of、setting aside</li>
@@ -11633,22 +11704,37 @@ $$(".article .speak-opt").forEach(function(b){
 (function(){
   var ABBR={mr:1,mrs:1,ms:1,dr:1,st:1,vs:1,etc:1,"e.g":1,"i.e":1,"a.m":1,"p.m":1,"u.s":1,"u.k":1,no:1,fig:1,prep:1,adj:1,adv:1,pron:1,vt:1,vi:1,sb:1,sth:1,n:1,v:1,cn:1,un:1,mon:1,tue:1,tues:1,wed:1,thu:1,thur:1,thurs:1,fri:1,sat:1,sun:1,jan:1,feb:1,mar:1,apr:1,jun:1,jul:1,aug:1,sep:1,sept:1,oct:1,nov:1,dec:1,ca:1,approx:1,dept:1,inc:1,ltd:1,co:1,vol:1,pp:1};
   var SKIP={stars:1,chip:1,"exam-tag":1,src:1,note:1,zh:1,k:1,lv:1,sent:1,speak:1,"exam-ans-btn":1};
-  function collect(node,chars,map){
+  /* collect a block's text plus a segment index (text node + start +
+     length) so a sentence end can be mapped back to a DOM position.
+     The old version built one {node,offset} object per character —
+     ~900k objects for the whole article — which froze slower machines
+     on load; segments are one entry per text node. */
+  function collect(node,parts,segs,state){
     for(var i=0;i<node.childNodes.length;i++){
       var c=node.childNodes[i];
       if(c.nodeType===3){
         var t=c.nodeValue||"";
-        for(var j=0;j<t.length;j++){chars.push(t[j]);map.push({node:c,offset:j})}
+        if(t){parts.push(t);segs.push({node:c,start:state.len,len:t.length});state.len+=t.length}
       }else if(c.nodeType===1){
         var cls=(c.className&&typeof c.className==="string")?c.className.split(/\s+/):[];
         var skip=false,gap=false;
         cls.forEach(function(k){if(SKIP[k])skip=true;if(k==="blank"||k==="ans")gap=true});
-        if(c.tagName==="BR"){chars.push("\n");map.push(null)}
-        else if(gap){var g=" ___ ";for(var q=0;q<g.length;q++){chars.push(g[q]);map.push(null)}}
-        else if(skip||c.tagName==="BUTTON"||c.tagName==="SCRIPT"){chars.push("\n");map.push(null)}
-        else collect(c,chars,map);
+        if(c.tagName==="BR"){parts.push("\n");segs.push({node:null,start:state.len,len:1});state.len+=1}
+        else if(gap){parts.push(" ___ ");segs.push({node:null,start:state.len,len:5});state.len+=5}
+        else if(skip||c.tagName==="BUTTON"||c.tagName==="SCRIPT"){parts.push("\n");segs.push({node:null,start:state.len,len:1});state.len+=1}
+        else collect(c,parts,segs,state);
       }
     }
+  }
+  function posAt(segs,index){
+    var lo=0,hi=segs.length-1;
+    while(lo<=hi){
+      var mid=(lo+hi)>>1,seg=segs[mid];
+      if(index<seg.start)hi=mid-1;
+      else if(index>=seg.start+seg.len)lo=mid+1;
+      else return seg.node?{node:seg.node,offset:index-seg.start}:null;
+    }
+    return null;
   }
   function evaluate(seg){
     var cut=-1;
@@ -11676,12 +11762,22 @@ $$(".article .speak-opt").forEach(function(b){
     return say;
   }
   var blocks=$$(".article p, .article li, .article td, .article .qline, .article .ex");
+  /* innermost blocks only: mark every block that contains another block
+     by walking ancestors once, instead of a querySelector per block */
+  var blockSet=new Set(blocks),hasNested=new Set();
+  blocks.forEach(function(block){
+    var p=block.parentNode;
+    while(p&&p!==document.body){
+      if(blockSet.has(p))hasNested.add(p);
+      p=p.parentNode;
+    }
+  });
   blocks.forEach(function(block){
     if(block.closest("footer,.exam-list,.exam-legend,.opts,.formula,.wordlist,summary"))return;
-    if(block.querySelector("p,li,td,.qline,.ex"))return; /* innermost block only */
-    var chars=[],map=[];
-    collect(block,chars,map);
-    var text=chars.join("");
+    if(hasNested.has(block))return;
+    var parts=[],segs=[],state={len:0};
+    collect(block,parts,segs,state);
+    var text=parts.join("");
     var inserts=[],start=0;
     for(var i=0;i<text.length;i++){
       var ch=text[i];
@@ -11702,7 +11798,7 @@ $$(".article .speak-opt").forEach(function(b){
     }
     inserts.sort(function(a,b){return b.index-a.index});
     inserts.forEach(function(ins){
-      var pos=map[ins.index-1];
+      var pos=posAt(segs,ins.index-1);
       if(!pos||!pos.node.parentNode)return;
       var btn=makeSpeakBtn(ins.say);
       var node=pos.node,off=pos.offset+1;
@@ -11716,33 +11812,43 @@ $$(".article .speak-opt").forEach(function(b){
   });
 })();
 
-/* ---------- quiz ---------- */
-$$(".quiz").forEach(function(q){
-  var ans=q.getAttribute("data-answer");
-  $$(".opts button[data-k]",q).forEach(function(btn){
-    btn.addEventListener("click",function(){
-      if(q.classList.contains("done"))return;
-      q.classList.add("done");
-      $$(".opts button[data-k]",q).forEach(function(b){
-        if(b.getAttribute("data-k")===ans)b.classList.add("right");
-        else if(b===btn)b.classList.add("wrong");
-      });
-    });
-  });
-});
-/* ---------- reveal ---------- */
+/* ---------- quiz + reveal ----------
+   One delegated listener instead of ~1600 per-element listeners
+   (299 quizzes, blanks, reveal toggles, exam answer buttons). */
 $$(".blank, .reveal-line .ans").forEach(function(el){
   el.title="点击显示/隐藏答案";
-  el.addEventListener("click",function(){el.classList.toggle("shown")});
 });
-$$(".toggle-all").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var box=btn.closest(".reveal-box");
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var opt=t.closest(".quiz .opts button[data-k]");
+  if(opt){
+    var q=opt.closest(".quiz");
+    if(!q||q.classList.contains("done"))return;
+    var ans=q.getAttribute("data-answer");
+    q.classList.add("done");
+    $$(".opts button[data-k]",q).forEach(function(b){
+      if(b.getAttribute("data-k")===ans)b.classList.add("right");
+      else if(b===opt)b.classList.add("wrong");
+    });
+    return;
+  }
+  var blank=t.closest(".blank, .reveal-line .ans");
+  if(blank){blank.classList.toggle("shown");return}
+  var tog=t.closest(".toggle-all");
+  if(tog){
+    var box=tog.closest(".reveal-box");if(!box)return;
     var items=$$(".blank, .ans",box);
     var show=items.some(function(i){return !i.classList.contains("shown")});
     items.forEach(function(i){i.classList.toggle("shown",show)});
-    btn.textContent=show?"全部隐藏":"全部显示";
-  });
+    tog.textContent=show?"全部隐藏":"全部显示";
+    return;
+  }
+  var ea=t.closest(".exam-ans-btn");
+  if(ea){
+    var a=ea.nextElementSibling;if(!a)return;
+    var shown=a.classList.toggle("shown");
+    ea.textContent=shown?"收起答案":"看答案";
+  }
 });
 
 /* ---------- dictionary ---------- */
@@ -12373,30 +12479,59 @@ if(!sideCtl){
   if(drawerOverlay)drawerOverlay.addEventListener("click",closeDrawer);
   $$("#side-nav a").forEach(function(a){a.addEventListener("click",closeDrawer)});
 }
+var resizeClearTimer=null;
 window.addEventListener("resize",function(){
   if(window.innerWidth>1440||(window.innerWidth>1240&&window.matchMedia&&window.matchMedia("(pointer:fine)").matches))closeDrawer();
   docHeight=0;requestScrollUpdate();
+  /* column width changed: remembered topic heights no longer apply */
+  clearTimeout(resizeClearTimer);
+  resizeClearTimer=setTimeout(clearTopicHeights,350);
 });
 
-/* ---------- exam-only mode + exam answer reveal ---------- */
+/* ---------- exam-only mode ----------
+   The toggle used to freeze the page for seconds: exam mode forced
+   content-visibility:visible on every topic and the chapter-level
+   recaps/summaries were never skipped, so one click laid out all
+   14 chapters. The CSS now keeps offscreen blocks skipped in both
+   modes. Measured topic heights are remembered per mode (the observer
+   sees topics while they are rendered) and swapped in as each topic's
+   placeholder size on toggle, so offscreen topics reserve the right
+   height in either mode instead of collapsing or ballooning as they
+   scroll into view. The scroll back to the top is deferred a frame so
+   the click handler itself never forces a synchronous full layout. */
+var topicEls=$$("section.topic");
+var topicH={full:{},exam:{}};
+function clearTopicHeights(){
+  topicH.full={};topicH.exam={};
+  topicEls.forEach(function(el){el.style.containIntrinsicSize=""});
+}
+if(window.IntersectionObserver){
+  var topicSpy=new IntersectionObserver(function(entries){
+    var mode=document.body.classList.contains("exam-only")?"exam":"full";
+    entries.forEach(function(en){
+      if(!en.isIntersecting||!en.target.id)return;
+      var h=en.target.offsetHeight;
+      if(h>0)topicH[mode][en.target.id]=h;
+    });
+  },{rootMargin:"200px 0px"});
+  topicEls.forEach(function(el){if(el.id)topicSpy.observe(el)});
+}
 $$(".exam-toggle-btn").forEach(function(btn){
   btn.addEventListener("click",function(){
     var on=document.body.classList.toggle("exam-only");
+    var store=on?topicH.exam:topicH.full;
+    topicEls.forEach(function(el){
+      var h=el.id?store[el.id]:0;
+      el.style.containIntrinsicSize=h?h+"px":"";
+    });
     $$(".exam-toggle-btn").forEach(function(b){
       b.setAttribute("aria-pressed",on?"true":"false");
       b.textContent=on?"显示全部":"只看考点";
     });
     closeDrawer();
     docHeight=0;requestScrollUpdate();
-    window.scrollTo({top:0,behavior:window.scrollY>2400?"auto":"smooth"});
-  });
-});
-$$(".exam-ans-btn").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var ans=btn.nextElementSibling;
-    if(!ans)return;
-    var shown=ans.classList.toggle("shown");
-    btn.textContent=shown?"收起答案":"看答案";
+    var behavior=window.scrollY>2400?"auto":"smooth";
+    requestAnimationFrame(function(){window.scrollTo({top:0,behavior:behavior})});
   });
 });
 
@@ -12437,13 +12572,19 @@ function setActiveSection(id){
 if(window.IntersectionObserver){
   var spy=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if(en.isIntersecting)setActiveSection(en.target.id);
+      if(!en.isIntersecting)return;
+      if(en.target.classList.contains("chapter")){
+        /* chapter head in the band but its first section not yet:
+           still expand that chapter in the TOC */
+        if(window.__tocLocate)window.__tocLocate(en.target.id);
+      }else setActiveSection(en.target.id);
     });
   },{rootMargin:"-150px 0px -65% 0px"});
   navLinks.forEach(function(a){
     var sec=document.getElementById(a.getAttribute("href").slice(1));
     if(sec)spy.observe(sec);
   });
+  $$("section.chapter").forEach(function(ch){if(ch.id)spy.observe(ch)});
 }
 updateProgress();
 
@@ -12499,6 +12640,7 @@ function applyFontSize(){
   var anchorTop=anchor?anchor.getBoundingClientRect().top:null;
   fs=fsPending;
   document.documentElement.style.setProperty("--fs",fs+"px");
+  clearTopicHeights(); /* remembered heights were measured at the old size */
   docHeight=0;
   requestAnimationFrame(function(){
     if(anchor&&anchorTop!==null){
