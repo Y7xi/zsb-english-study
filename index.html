@@ -731,6 +731,63 @@ details.transcript{margin:10px 0 18px;border:1px dashed var(--line);border-radiu
 details.transcript summary{cursor:pointer;padding:10px 0 4px;font-weight:700;font-size:15px;min-height:40px}
 details.transcript .ex{margin:6px 0}
 @media print{details.transcript{content-visibility:visible;contain-intrinsic-size:none}}
+
+/* ---------- 目录黑白灰：侧栏/抽屉只用黑白灰 ----------
+   The directory (sidebar on desktop, drawer on phone — same <aside>)
+   carries no colour: no orange/teal blocks, guide lines or highlights.
+   Levels read from numbering, indentation, size/weight and grey rules
+   alone; the current section is black-on-white inverted (near-white
+   on near-black in dark mode, via --ink/--bg). Content-area colour
+   (考点卡、技巧块、速记、重点标亮） is untouched. These rules come last
+   and are scoped to #sidebar so they override the coloured TOC rules
+   above without disturbing anything in the article. */
+/* sidebar header + controls */
+#sidebar .brand .kicker{color:var(--ink3)}
+#sidebar .dict-search input:focus,.topbar .dict-search input:focus{border-color:var(--ink3)}
+#sidebar .switch.on{background:#40454d}
+#sidebar .vs-hint{color:var(--ink2)}
+#sidebar .exam-toggle-btn{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#sidebar .exam-toggle-btn[aria-pressed="true"]{background:var(--panel);border-color:var(--ink3);color:var(--ink)}
+/* level 1: part */
+#sidebar nav .part-title{border-color:var(--ink);background:var(--panel);color:var(--ink)}
+#sidebar nav .part-title:hover{border-color:var(--ink);background:var(--line2)}
+#sidebar nav .part.open>.part-title{background:var(--line2);border-color:var(--ink)}
+#sidebar nav .part-no{color:var(--ink2)}
+#sidebar nav .part-chev{color:var(--ink3)}
+#sidebar nav .part.open>.part-title .part-chev{color:var(--ink)}
+#sidebar nav .part-body{border-left-color:var(--line)}
+#sidebar nav .part.open>.part-body{border-left-color:var(--ink3)}
+#sidebar nav .part:has(li a.active)>.part-title{box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* level 2: chapter / topic */
+#sidebar nav .chap-title{color:var(--ink)}
+#sidebar nav .chap-title .no{color:var(--ink3)}
+#sidebar nav .chap-title:hover{background:var(--line2)}
+#sidebar nav .chap.open>.chap-title{color:var(--ink);background:var(--line2)}
+#sidebar nav .chap.open>.chap-title .no{color:var(--ink2)}
+#sidebar nav .chap>ul{border-left-color:var(--line)}
+#sidebar nav .chap.open>ul{border-left-color:var(--ink3)}
+#sidebar nav .chap:has(li a.active)>.chap-title{color:var(--ink);background:var(--line)}
+#sidebar nav .chap:has(li a.active)>.chap-title .no{color:var(--ink2)}
+#sidebar nav .chap-toggle{color:var(--ink3)}
+#sidebar nav .chap-toggle:hover{color:var(--ink);background:var(--line)}
+#sidebar nav .chap.open .chap-toggle{color:var(--ink)}
+/* level 3: section */
+#sidebar nav li a{color:var(--ink2)}
+#sidebar nav li a:hover{color:var(--ink);background:var(--line2)}
+#sidebar nav li a.active{color:var(--bg);background:var(--ink);font-weight:700}
+/* directory tools + chrome */
+#sidebar .toc-tools button:hover{color:var(--ink);border-color:var(--ink3)}
+#sidebar .toc-tools button:active{background:var(--line2);color:var(--ink)}
+.drawer-close:hover{color:var(--ink);border-color:var(--ink3)}
+.drawer-close:active{background:var(--line2);color:var(--ink)}
+#side-open:hover{color:var(--ink);border-color:var(--ink3)}
+#side-open:active{background:var(--line2);color:var(--ink)}
+#side-resizer:hover::before,body.side-dragging #side-resizer::before{background:var(--ink3)}
+#side-resizer:hover::after,body.side-dragging #side-resizer::after{background:var(--ink);border-color:var(--ink)}
+#side-resizer:focus-visible{outline-color:var(--ink)}
+#menu-btn:active{background:var(--line2);color:var(--ink)}
+#sidebar nav .part-title:focus-visible,#sidebar nav .chap-title:focus-visible,
+#sidebar nav li a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 </style>
 </head>
 <body>
