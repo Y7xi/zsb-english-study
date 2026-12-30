@@ -232,6 +232,8 @@ main{flex:1;min-width:0;padding:26px 28px 90px}
 .result .ans-line{color:var(--ink);margin-top:3px}
 .explain{margin-top:14px;border-top:1px solid var(--line2);padding-top:6px}
 .explain h3{font-size:15px;margin:16px 0 5px;color:var(--accent-ink)}
+.explain .point-line{margin:18px 0 0}
+.explain .point-line+h3{margin-top:8px}
 .explain h3.trap-h{color:var(--red)}
 .explain h3.sim-h{color:var(--gold)}
 .explain p{margin:0;color:var(--ink);font-size:.98em;line-height:1.8}
@@ -1396,8 +1398,8 @@ function renderPractice(){
   html+='<div class="pbar"><i style="width:'+Math.round((session.idx+1)/total*100)+'%"></i></div>';
   html+='<div class="qcard">';
   html+='<div class="q-meta"><span class="chip">'+esc(catById[q.cat].title)+' · 本章第 '+q.chNo+' 题</span>';
-  /* 考点标签答完（或复习已做过的题）才显示，未作答时不提前剧透 */
-  if(ansState)html+='<span class="chip point">考点：'+esc(q.point)+'</span>';
+  /* 考点标签不在题目上方显示，移到解析区「考点讲解」标题正上方（见 resultHTML），
+     答完/复习已做题时才出现，未作答时不提前剧透 */
   /* 重练时答完前不显示历史状态，和没做过一样；答完再显示连对进度 */
   if(!(session.fresh&&!ansState)){
     if(r&&r.wrong)html+='<span class="chip wrong">待练习 · 错过 '+r.w+' 次 · 连对 '+r.streak+'/3</span>';
@@ -1504,6 +1506,8 @@ function resultHTML(q,ansState){
     html+='<h3>定位句（原文已高亮）</h3><p class="en">'+esc(q.locate)+'</p>';
   if(q.type==="open")
     html+='<h3>'+(q.openKind==="trans"?"参考译文":"参考范文")+'</h3><div class="model-box'+(q.openKind==="write"?" en":"")+'">'+esc(q.model)+'</div>';
+  /* 考点标签紧贴考点讲解上方，答完看解析时一眼看到，不用回题目上方找 */
+  if(q.point)html+='<div class="point-line"><span class="chip point">考点：'+esc(q.point)+'</span></div>';
   html+='<h3>'+(q.adv?"知识点与考点":(q.exam?"原解析":"考点讲解"))+'</h3><p>'+esc(q.explain)+'</p>'
     +'<h3 class="trap-h">'+(q.adv?"做题技巧 · 易错点":(q.exam?"易错点 · 技巧":"易错点"))+'</h3><p>'+esc(q.trap)+'</p>'
     +'<h3 class="sim-h">'+(q.adv?"常考短语 · 搭配":(q.exam?"扩展：考点与常考词汇短语":"同类考点（举一反三）"))+'</h3><p>'+esc(q.similar)+'</p>'
